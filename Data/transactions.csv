@@ -1,0 +1,13 @@
+individual_id, payment_method, input_date_time    , transaction_id, type
+S001         , Bank Transfer , 2026-07-28 09:42:00, PUR001        , Purchase
+S002         , Cash          , 2026-07-30 14:18:00, PUR002        , Purchase
+S004         , Bank Transfer , 2026-08-02 11:07:00, PUR003        , Purchase
+S003         , Cash          , 2026-08-05 16:31:00, PUR004        , Purchase
+S005         , Bank Transfer , 2026-08-08 10:24:00, PUR005        , Purchase
+S001         , Cash          , 2026-08-11 13:53:00, PUR006        , Purchase
+C001         , Cash          , 2026-08-01 10:16:00, SAL001        , Sale
+C004         , Card          , 2026-08-03 15:42:00, SAL002        , Sale
+C002         , Cash          , 2026-08-04 12:27:00, SAL003        , Sale
+C007         , Bank Transfer , 2026-08-06 17:05:00, SAL004        , Sale
+C003         , Card          , 2026-08-09 11:38:00, SAL005        , Sale
+C006         , Cash          , 2026-08-12 14:49:00, SAL006        , Sale

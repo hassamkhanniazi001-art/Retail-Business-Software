@@ -1,0 +1,61 @@
+import random
+import datetime as dt
+import pandas as pd
+import dateparser as dp
+
+
+class SaleManager:
+    def __init__(self) -> None:
+        self.total_sales_df = pd.DataFrame(
+            columns=['customer_id', 'payment_method', 'input_date_time'],
+            index=pd.Index([], name='transaction_id')
+        )
+
+     
+    def add_sales(self, customer_id, 
+                  payment_method, input_date_time:dt.datetime) :
+        '''Asks for information and makes Sales objects'''
+        identity = self.__generate_id()
+        self.total_sales_df.loc[identity] = {
+            'customer_id' : customer_id,
+            'payment_method' : payment_method,
+            'input_date_time' : input_date_time
+        }
+        return identity        
+
+
+    def update_sale(self, sale_id, customer_id=None, payment_method=None, input_date_time=None)->None:
+        if customer_id is not None:
+            self.total_sales_df.loc[sale_id, 'customer_id'] = customer_id
+        if payment_method is not None:
+            self.total_sales_df.loc[sale_id, 'payment_method'] = payment_method
+        if input_date_time is not None:
+            parsed_date = dp.parse(input_date_time)
+            self.total_sales_df.loc[sale_id, 'input_date_time'] = parsed_date 
+
+    
+    def check_id(self, identity) -> bool:
+        return identity in self.total_sales_df.index
+    
+    
+    #  ________________FILE HANDLING_____________________
+    def get_total_data(self):
+        '''Returns the DataFrame containing all the data'''
+        return self.total_sales_df
+    
+    
+    def take_data(self, df:pd.DataFrame):
+        '''Saves the data that has been given       
+        Accepts a DataFrame and initialize the total_sales_df by assigning it given df'''
+        self.total_sales_df = df   
+
+
+#  _________________Private methods_______________________
+    def __generate_id(self): 
+        while True:
+            nums=''
+            for _ in range(3):
+                nums += str(random.randint(0, 9))
+            test_code = 'SAL'+nums
+            if test_code not in self.total_sales_df.index:
+                return test_code

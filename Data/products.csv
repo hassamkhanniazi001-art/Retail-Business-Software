@@ -1,0 +1,19 @@
+product_name                , product_id, quantity, purchase_price, sale_price, max_capacity, reorder_level, category
+Wireless Mouse              , P001      ,       20,           1250,       1850,          100,            20, Computer Accessories
+USB-C Charging Cable        , P002      ,       35,            560,        950,          150,            30, Computer Accessories
+A4 Copy Paper 500 Sheets    , P003      ,       18,           1120,       1450,           80,            15, Stationery
+Ballpoint Pen Blue          , P004      ,       80,             42,         70,          300,            60, Stationery
+Stainless Steel Water Bottle, P005      ,       15,           1210,       1850,          100,            20, Kitchen & Home
+LED Desk Lamp               , P006      ,       12,           2240,       3250,          120,            25, Office Supplies
+Keyboard                    , P010      ,       25,           1810,       2600,           75,            15, Computer Accessories
+Notebook A5                 , P007      ,       60,            190,        320,          100,            20, Stationery
+Bluetooth Speaker           , P008      ,       10,           2950,       4200,           60,            12, Kitchen & Home
+Wireless Mouse              , P001      ,        3,           1850,       1850,           80,            15, Office Supplies
+USB-C Charging Cable        , P002      ,        5,            950,        950,          100,            20, Computer Accessories
+Notebook A5                 , P007      ,        4,            320,        320,          200,            40, Stationery
+Ballpoint Pen Blue          , P004      ,       12,             70,         70,          120,            25, Kitchen & Home
+Bluetooth Speaker           , P008      ,        2,           4200,       4200,           75,            15, Computer Accessories
+LED Desk Lamp               , P006      ,        1,           3250,       3250,          100,            20, Office Supplies
+Keyboard                    , P010      ,        2,           2600,       2600,          150,            30, Kitchen & Home
+Stainless Steel Water Bottle, P005      ,        3,           1850,       1850,           80,            15, Computer Accessories
+A4 Copy Paper 500 Sheets    , P003      ,        2,           1450,       1450,          100,            20, Stationery
