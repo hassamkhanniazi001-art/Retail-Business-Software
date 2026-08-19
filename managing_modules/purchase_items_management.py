@@ -9,8 +9,10 @@ class PurchaseItemsManager:
         )
 
 
-    def add_purchases(self, product_name, product_id, quantity, purchase_price, transaction_id) :
+    def add_purchases(self, product_name:str, product_id:str, quantity:int, purchase_price:float, transaction_id:str) :
         '''Asks for information and makes PurchaseItem objects'''
+        if quantity<0 or purchase_price<=0:
+            raise ValueError("Invalid Purchase price or quantity detected.")
         identity = self.__generate_id()
         self.total_purchase_items_df.loc[identity] = {
             'product_name' : product_name,
@@ -24,13 +26,19 @@ class PurchaseItemsManager:
     
     def update_purchase_item(self, purchase_item_id, transaction_id=None, quantity=None, product_id=None,
                               purchase_price=None, product_name=None)->None:
+        if not self.check_id(purchase_item_id):
+            raise ValueError(f"Invalid Purchase Item Id ({purchase_item_id}).")
         if product_id is not None:
             self.total_purchase_items_df.loc[purchase_item_id, 'product_id'] = product_id
         if quantity is not None:
+            if quantity<=0:
+                raise ValueError(f"Invalid Quantity ({quantity}).")
             self.total_purchase_items_df.loc[purchase_item_id, 'quantity'] = int(quantity)
         if transaction_id is not None:
             self.total_purchase_items_df.loc[purchase_item_id, 'transaction_id'] = transaction_id
         if purchase_price is not None:
+            if purchase_price<=0:
+                raise ValueError(f"Invalid Purchase Price ({purchase_price}).")
             self.total_purchase_items_df.loc[purchase_item_id, 'purchase_price'] = float(purchase_price)
         if product_name is not None:
             self.total_purchase_items_df.loc[purchase_item_id, 'product_name'] = product_name
@@ -38,10 +46,13 @@ class PurchaseItemsManager:
 
 
 
-    def track_purchase_item_by_purchase_id(self, transaction_id) -> pd.DataFrame|pd.Series:
+    def track_purchase_item_by_purchase_id(self, transaction_id) -> pd.DataFrame|pd.Series|None:
         '''Returns a DataFrame containing data for all PurchaseItems with provided transaction_id'''
         df = self.total_purchase_items_df[self.total_purchase_items_df["transaction_id"]==transaction_id]
-        return df
+        if df.empty:
+            return None
+        else:
+            return df
 
 
 

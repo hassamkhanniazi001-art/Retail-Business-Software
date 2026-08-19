@@ -16,10 +16,18 @@ class OldItemsInfo(TypedDict):
     sale_price : float
 
 
-class IndividualInfo(TypedDict):
+class OptIndividualInfo(TypedDict):
     name : str|None
     national_id : str|None
     phone : str|None
     email : str|None
     address : str|None
     age : int|None
+
+class IndividualInfo(TypedDict):
+    name : str
+    national_id : str
+    phone : str
+    email : str
+    address : str
+    age : int

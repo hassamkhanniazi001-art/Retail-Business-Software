@@ -2,7 +2,6 @@ import random
 import pandas as pd
 
 
-
 class ProductManager:
     def __init__(self) -> None:
         self.total_products_df = pd.DataFrame(
@@ -14,6 +13,8 @@ class ProductManager:
 
     def add_new_product(self, product_name, category, sale_price,
                         purchase_price) -> str:
+        if sale_price<=purchase_price:
+            raise
         pro_id = self.__generate_id()
         self.total_products_df.loc[pro_id] = {
             'product_name': product_name, 'category': category, 'sale_price': sale_price,
@@ -23,19 +24,29 @@ class ProductManager:
 
 
     def update_pro_data(self, product_id, new_name=None, new_cost=None, new_category=None,
-                        sale_price=None ):
+                        new_sale=None ):
+        if not self.check_id(product_id):
+            raise ValueError(f"Product Id {product_id} is invalid.")
+        product_data = self.get_product_data(product_id)
+        cost = new_cost if new_cost is not None else product_data["purchase_price"]
+        sale = new_sale if new_sale is not None else product_id["sale_price"]
+        if sale<=cost:
+            raise ValueError("Sale price can't be less than or equal to Purchase price.")
         if new_name is not None:
             self.total_products_df.loc[product_id, 'product_name'] = new_name
         if new_cost is not None:
-            self.total_products_df.loc[product_id, 'purchase_price'] = float(new_cost)
+            self.total_products_df.loc[product_id, 'purchase_price'] = float(cost)
         if new_category is not None:
             self.total_products_df.loc[product_id, 'category'] = new_category
-        if sale_price is not None:
-            self.total_products_df.loc[product_id, 'sale_price'] = float(sale_price)
+        if new_sale is not None:
+            self.total_products_df.loc[product_id, 'sale_price'] = float(sale)
+
 
 
     def get_product_data(self, product_id):
         '''Returns the stored data of the product by tracking it from given product_id'''
+        if not self.check_id(product_id):
+            raise ValueError(f"Product Id {product_id} is invalid.")
         data = self.total_products_df.loc[product_id]
         return {
             "category": data.category,

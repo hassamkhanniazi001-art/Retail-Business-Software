@@ -401,7 +401,6 @@ class Company:
         cust_df = data['stake_holders'][
             data['stake_holders']['type']=='Customer'
             ].drop(columns='type')
-        print(cust_df.columns)
         cust_df["customer_id"] = cust_df["individual_id"]
         cust_df = cust_df.drop(columns="individual_id")
         supp_df = data['stake_holders'][

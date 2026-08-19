@@ -1,6 +1,9 @@
 import random 
 import pandas as pd
-from utils.helper import IndividualInfo 
+
+from utils.helper import OptIndividualInfo, IndividualInfo
+from utils.standards import Standards
+
 
 class CustomerManager:
     def __init__(self): 
@@ -12,6 +15,8 @@ class CustomerManager:
     
     def add_new_customer(self, data:IndividualInfo):
         '''Adds a new Customer in the data and returns the id for that Customer'''
+        if data['age']<=Standards.minimum_age:
+            raise ValueError(f"Invalid Age ({data["age"]}).")
         customer_id = self.__generate_id()
         # actually making dataframes from information
         self.total_customers_df.loc[customer_id] = {
@@ -26,13 +31,17 @@ class CustomerManager:
 
     
 
-    def update_cust_data(self, customer_id, data:IndividualInfo):
+    def update_cust_data(self, customer_id, data:OptIndividualInfo):
         '''Updates the data of customers'''
+        if not self.check_id(customer_id):
+            raise ValueError(f"Invalid Customer ID ({customer_id}).")
         if data["name"] is not None:
             self.total_customers_df.loc[customer_id, 'name'] = data["name"]
         if data["email"] is not None:
             self.total_customers_df.loc[customer_id, 'email'] = data["email"]
         if data["age"] is not None:
+            if data['age']<=Standards.minimum_age:
+                raise ValueError(f"Invalid Age ({data["age"]}).")   
             self.total_customers_df.loc[customer_id, 'age']= int(data["age"])
         if data["phone"] is not None:
             self.total_customers_df.loc[customer_id, 'phone'] = data["phone"]
@@ -41,11 +50,10 @@ class CustomerManager:
         if data["national_id"] is not None:
             self.total_customers_df.loc[customer_id, 'national_id'] = data["national_id"]
 
-
+# TODO: to make a property containing all ids instead of using 
             
     def check_id(self, identity) -> bool:
         return identity in self.total_customers_df.index
-
 
 
     def get_total_data(self):

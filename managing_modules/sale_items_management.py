@@ -1,4 +1,5 @@
 import random
+from cycler import V
 import pandas as pd
 
 
@@ -10,8 +11,10 @@ class SaleItemsManager:
         )
 
     
-    def add_sales(self, product_name, product_id, quantity, sale_price, transaction_id) :
+    def add_sales(self, product_name:str, product_id:str, quantity:int, sale_price:float, transaction_id:str) :
         '''Asks for information and makes SaleItems objects'''
+        if quantity<0 or sale_price<=0:
+                raise ValueError("Invalid Sale price or quantity.")
         identity = self.__generate_id()
         self.total_sale_items_df.loc[identity] = {
             'product_name' : product_name,
@@ -24,21 +27,29 @@ class SaleItemsManager:
 
     def update_sale_item(self, sale_item_id, product_id=None, transaction_id=None, quantity=None,
                           sale_price=None, product_name=None)->None:
+        if not self.check_id(sale_item_id):
+            raise ValueError(f"Invalid Sale Item Id ({sale_item_id}).")
         if product_id is not None:
             self.total_sale_items_df.loc[sale_item_id, 'product_id'] = product_id
         if quantity is not None:
+            if quantity<=0:
+                raise ValueError(f"Invalid Quantity ({quantity}).")
             self.total_sale_items_df.loc[sale_item_id, 'quantity'] = int(quantity)
         if transaction_id is not None:
             self.total_sale_items_df.loc[sale_item_id, 'transaction_id'] = transaction_id
         if sale_price is not None:
+            if sale_price<=0:
+                raise ValueError(f"Invalid Sale price ({sale_price}).")
             self.total_sale_items_df.loc[sale_item_id, 'sale_price'] = float(sale_price)
         if product_name is not None:
             self.total_sale_items_df.loc[sale_item_id, 'product_name'] = product_name
 
 
-    def track_sale_item_by_sale_id(self, transaction_id) -> pd.DataFrame|pd.Series:
+    def track_sale_item_by_sale_id(self, transaction_id) -> pd.DataFrame|pd.Series|None:
         '''Returns a DataFrame containing data for all saleItems with provided transaction_id'''
         df = self.total_sale_items_df[self.total_sale_items_df["transaction_id"]==transaction_id]
+        if df.empty:
+            return None
         return df
 
 

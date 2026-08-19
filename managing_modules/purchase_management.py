@@ -1,5 +1,5 @@
 import random 
-import datetime
+import datetime as dt
 import pandas as pd
 import dateparser as dp
 from typing import cast
@@ -14,11 +14,11 @@ class PurchaseManager:
 
 
 #TODO: df.index.name = id should have to be mentioned !
-    def add_purchase(self, supplier_id:str, payment_method:str, input_date_time:str|datetime.datetime) -> str:
+    def add_purchase(self, supplier_id:str, payment_method:str, input_date_time:str|dt.datetime) -> str:
         '''Makes Purchase objects and returns the Purchase ID'''
         identity = self.__generate_id()
         if isinstance(input_date_time, str):
-            input_date_time = cast(datetime.datetime, dp.parse(input_date_time))    
+            input_date_time = cast(dt.datetime, dp.parse(input_date_time))    
         self.total_purchase_df.loc[identity] = {
             'supplier_id' : supplier_id,
             'payment_method' : payment_method,
@@ -28,17 +28,17 @@ class PurchaseManager:
 
 
     def update_purchase(self, purchase_id, supplier_id=None, payment_method=None,
-                        input_date_time:str|datetime.datetime|None=None
-                        )->None:
+                        input_date_time:str|dt.datetime|None=None) -> None:
+        if not self.check_id(purchase_id):
+            raise ValueError(f"Invalid Purcahse Id ({purchase_id}).")
         if supplier_id is not None:
             self.total_purchase_df.loc[purchase_id, 'supplier_id'] = supplier_id
         if payment_method is not None:
             self.total_purchase_df.loc[purchase_id, 'payment_method'] = payment_method
         if input_date_time is not None:
             if isinstance(input_date_time, str):
-                    input_date_time = cast(datetime.datetime, dp.parse(input_date_time))        
-            if isinstance(input_date_time, datetime.datetime):
-                self.total_purchase_df.loc[purchase_id, 'input_date_time'] = input_date_time
+                input_date_time = cast(dt.datetime, dp.parse(input_date_time))        
+            self.total_purchase_df.loc[purchase_id, 'input_date_time'] = input_date_time
 
 
 

@@ -1,8 +1,8 @@
 import pandas as pd
 import random
 
-from utils.helper import IndividualInfo
-
+from utils.helper import IndividualInfo, OptIndividualInfo
+from utils.standards import Standards
 
 class SupplierManager:
     def __init__(self) -> None:
@@ -11,23 +11,10 @@ class SupplierManager:
             index=pd.Index([], name='supplier_id')
         )
 
-    
-    def update_data(self,supplier_id, data:IndividualInfo):
-        if data["name"] is not None:
-            self.total_suppliers_df.loc[supplier_id, 'name'] = data["name"]
-        if data["phone"] is not None:
-            self.total_suppliers_df.loc[supplier_id, 'phone'] = data["phone"]
-        if data["email"] is not None:
-            self.total_suppliers_df.loc[supplier_id, 'email'] = data["email"]
-        if data["address"] is not None:
-            self.total_suppliers_df.loc[supplier_id, 'address'] = data["address"]
-        if data["national_id"] is not None:
-            self.total_suppliers_df.loc[supplier_id, 'national_id'] = data["national_id"]
-        if data["age"] is not None:
-            self.total_suppliers_df.loc[supplier_id, 'age'] = int(data["age"])
-
 
     def add_suppliers(self, data:IndividualInfo) -> str:
+        if data['age']<=Standards.minimum_age:
+            raise ValueError(f"Invalid Age ({data["age"]}).")
         supplier_id = self.__generate_id()
         # actually making dataframes from information
         self.total_suppliers_df.loc[supplier_id] = {
@@ -40,6 +27,24 @@ class SupplierManager:
                 }
         return supplier_id
 
+
+    def update_data(self,supplier_id, data:OptIndividualInfo):
+        if not self.check_id(supplier_id):
+            raise ValueError(f"Invalid supplier ID ({supplier_id}).")
+        if data["name"] is not None:
+            self.total_suppliers_df.loc[supplier_id, 'name'] = data["name"]
+        if data["phone"] is not None:
+            self.total_suppliers_df.loc[supplier_id, 'phone'] = data["phone"]
+        if data["email"] is not None:
+            self.total_suppliers_df.loc[supplier_id, 'email'] = data["email"]
+        if data["address"] is not None:
+            self.total_suppliers_df.loc[supplier_id, 'address'] = data["address"]
+        if data["national_id"] is not None:
+            self.total_suppliers_df.loc[supplier_id, 'national_id'] = data["national_id"]
+        if data["age"] is not None:
+            if data['age']<=Standards.minimum_age:
+                raise ValueError(f"Invalid Age ({data["age"]}).")
+            self.total_suppliers_df.loc[supplier_id, 'age'] = int(data["age"])
 
 
     def check_id(self, identity):
