@@ -1,7 +1,7 @@
 import random
 import pandas as pd
 
-
+from utils.exception_handling import InvalidId, InvalidPricelogic
 class ProductManager:
     def __init__(self) -> None:
         self.total_products_df = pd.DataFrame(
@@ -11,10 +11,10 @@ class ProductManager:
 
 
 
-    def add_new_product(self, product_name, category, sale_price,
-                        purchase_price) -> str:
+    def add_new_product(self, product_name, category, sale_price, purchase_price) -> str:
         if sale_price<=purchase_price:
-            raise
+            raise InvalidPricelogic(f"Sale Price ({sale_price}) should be greater than Purchase Price ({purchase_price}).")
+
         pro_id = self.__generate_id()
         self.total_products_df.loc[pro_id] = {
             'product_name': product_name, 'category': category, 'sale_price': sale_price,
@@ -26,12 +26,15 @@ class ProductManager:
     def update_pro_data(self, product_id, new_name=None, new_cost=None, new_category=None,
                         new_sale=None ):
         if not self.check_id(product_id):
-            raise ValueError(f"Product Id {product_id} is invalid.")
+            raise InvalidId(f"Product Id {product_id} is invalid.")
+
         product_data = self.get_product_data(product_id)
         cost = new_cost if new_cost is not None else product_data["purchase_price"]
-        sale = new_sale if new_sale is not None else product_id["sale_price"]
+        sale = new_sale if new_sale is not None else product_data["sale_price"]
+
         if sale<=cost:
-            raise ValueError("Sale price can't be less than or equal to Purchase price.")
+            raise InvalidPricelogic(f"Sale Price ({sale}) should be greater than Purchase Price ({cost}).")
+
         if new_name is not None:
             self.total_products_df.loc[product_id, 'product_name'] = new_name
         if new_cost is not None:
@@ -46,7 +49,8 @@ class ProductManager:
     def get_product_data(self, product_id):
         '''Returns the stored data of the product by tracking it from given product_id'''
         if not self.check_id(product_id):
-            raise ValueError(f"Product Id {product_id} is invalid.")
+            raise InvalidId(f"Product Id {product_id} is invalid.")
+
         data = self.total_products_df.loc[product_id]
         return {
             "category": data.category,
@@ -54,6 +58,7 @@ class ProductManager:
             "sale_price": data.sale_price,
             "purchase_price": data.purchase_price,
         }
+
 
     def check_id(self, product_id):
             return product_id in self.total_products_df.index

@@ -1,9 +1,10 @@
 import random
 import datetime as dt
-from numpy import imag
 import pandas as pd
 import dateparser as dp
 from typing import cast
+
+from utils.exception_handling import InvalidId
 
 
 class SaleManager:
@@ -17,8 +18,10 @@ class SaleManager:
     def add_sales(self, customer_id, payment_method, input_date_time:dt.datetime|str) :
         '''Asks for information and makes Sales objects'''
         identity = self.__generate_id()
+
         if isinstance(input_date_time, str):
             input_date_time = cast(dt.datetime, dp.parse(input_date_time))
+
         self.total_sales_df.loc[identity] = {
             'customer_id' : customer_id,
             'payment_method' : payment_method,
@@ -29,7 +32,8 @@ class SaleManager:
 
     def update_sale(self, sale_id:str, customer_id=None, payment_method=None, input_date_time:str|dt.datetime|None=None)->None:
         if not self.check_id(sale_id):
-            raise ValueError(f"Invalid Sale Id ({sale_id}).")
+            raise InvalidId(f"Invalid Sale Id ({sale_id}).")
+
         if customer_id is not None:
             self.total_sales_df.loc[sale_id, 'customer_id'] = customer_id
         if payment_method is not None:

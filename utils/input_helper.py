@@ -22,3 +22,6 @@ def get_float(prompt: str) -> float:
 def get_date_time() -> datetime:
     """Return the current date and time."""
     return datetime.now()
+
+#TODO: Have to add other functions like
+# get_pos_int, get_float, get_pos_float and so on

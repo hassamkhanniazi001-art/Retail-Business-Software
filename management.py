@@ -14,7 +14,6 @@ from utils.helper import NewItemsinfo, OldItemsInfo, IndividualInfo
 
 
 
-
 class Company:
     def __init__(self):
         self.customer_manager = CustomerManager()

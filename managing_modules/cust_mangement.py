@@ -1,9 +1,10 @@
 import random 
 import pandas as pd
+from typing import cast
 
 from utils.helper import OptIndividualInfo, IndividualInfo
 from utils.standards import Standards
-
+from utils.exception_handling import InvalidId, InvalidAge
 
 class CustomerManager:
     def __init__(self): 
@@ -15,10 +16,10 @@ class CustomerManager:
     
     def add_new_customer(self, data:IndividualInfo):
         '''Adds a new Customer in the data and returns the id for that Customer'''
-        if data['age']<=Standards.minimum_age:
-            raise ValueError(f"Invalid Age ({data["age"]}).")
+        if data['age']<Standards.minimum_age:
+            raise InvalidAge(f"Age ({data["age"]}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.")
+
         customer_id = self.__generate_id()
-        # actually making dataframes from information
         self.total_customers_df.loc[customer_id] = {
                 'name' : data["name"],
                 'address' : data["address"],
@@ -34,14 +35,19 @@ class CustomerManager:
     def update_cust_data(self, customer_id, data:OptIndividualInfo):
         '''Updates the data of customers'''
         if not self.check_id(customer_id):
-            raise ValueError(f"Invalid Customer ID ({customer_id}).")
+            raise InvalidId(f"Invalid Customer ID ({customer_id}).")
+
+        pre_set_age = cast(int, self.total_customers_df.loc[customer_id, "age"])
+        actual_age = data["age"] if data["age"] is not None else pre_set_age
+
+        if actual_age < Standards.minimum_age:
+            raise InvalidAge(f"Age ({actual_age}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.")
+        
         if data["name"] is not None:
             self.total_customers_df.loc[customer_id, 'name'] = data["name"]
         if data["email"] is not None:
             self.total_customers_df.loc[customer_id, 'email'] = data["email"]
         if data["age"] is not None:
-            if data['age']<=Standards.minimum_age:
-                raise ValueError(f"Invalid Age ({data["age"]}).")   
             self.total_customers_df.loc[customer_id, 'age']= int(data["age"])
         if data["phone"] is not None:
             self.total_customers_df.loc[customer_id, 'phone'] = data["phone"]
