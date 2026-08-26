@@ -2,7 +2,7 @@ import random
 import pandas as pd
 from typing import cast
 
-from utils.helper import OptIndividualInfo, IndividualInfo
+from utils.helper import IndividualInfo
 from utils.standards import Standards
 from utils.exception_handling import InvalidId, InvalidAge
 
@@ -13,11 +13,20 @@ class CustomerManager:
                     index=pd.Index([], name='customer_id'),
         )
 
+
+    def validate_for_customer(self, age=None, cust_id=None):
+        if cust_id is not None:
+            if not self.check_id(cust_id ):
+                raise InvalidId(f"Invalid Supplier ID ({cust_id})")
+
+        if age is not None:
+            if age<Standards.minimum_age:
+                raise  InvalidAge(f"Age ({age}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.") 
+    
     
     def add_new_customer(self, data:IndividualInfo):
         '''Adds a new Customer in the data and returns the id for that Customer'''
-        if data['age']<Standards.minimum_age:
-            raise InvalidAge(f"Age ({data["age"]}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.")
+        self.validate_for_customer(age=data['age'])
 
         customer_id = self.__generate_id()
         self.total_customers_df.loc[customer_id] = {
@@ -29,20 +38,12 @@ class CustomerManager:
                 'email' : data["email"]
                 }
         return customer_id
-
     
 
-    def update_cust_data(self, customer_id, data:OptIndividualInfo):
+    def update_cust_data(self, customer_id, data:IndividualInfo):
         '''Updates the data of customers'''
-        if not self.check_id(customer_id):
-            raise InvalidId(f"Invalid Customer ID ({customer_id}).")
+        self.validate_for_customer(cust_id=customer_id, age=data['age'])
 
-        pre_set_age = cast(int, self.total_customers_df.loc[customer_id, "age"])
-        actual_age = data["age"] if data["age"] is not None else pre_set_age
-
-        if actual_age < Standards.minimum_age:
-            raise InvalidAge(f"Age ({actual_age}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.")
-        
         if data["name"] is not None:
             self.total_customers_df.loc[customer_id, 'name'] = data["name"]
         if data["email"] is not None:

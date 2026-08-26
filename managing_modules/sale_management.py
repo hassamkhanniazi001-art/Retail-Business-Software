@@ -4,7 +4,8 @@ import pandas as pd
 import dateparser as dp
 from typing import cast
 
-from utils.exception_handling import InvalidId
+from utils.exception_handling import InvalidId, PaymentError
+from utils.standards import Standards 
 
 
 class SaleManager:
@@ -17,8 +18,9 @@ class SaleManager:
      
     def add_sales(self, customer_id, payment_method, input_date_time:dt.datetime|str) :
         '''Asks for information and makes Sales objects'''
-        identity = self.__generate_id()
+        self.validate_sale(payment_method=payment_method)
 
+        identity = self.__generate_id()
         if isinstance(input_date_time, str):
             input_date_time = cast(dt.datetime, dp.parse(input_date_time))
 
@@ -30,9 +32,23 @@ class SaleManager:
         return identity        
 
 
+
+    def validate_sale(self, sale_id=None, payment_method=None):
+        """Validaates if sale is valid:
+        1. Chack if payment_method is supported
+        2. Checks if sale_id if given wether is present in data."""
+        if payment_method is not None:
+            if payment_method not in Standards.payment_methods:
+                raise PaymentError(f"Payment Method ({payment_method}) not supported by Standards written ({Standards.payment_methods})")
+
+        if sale_id is not None:
+            if not self.check_id(sale_id):
+                raise InvalidId(f"Invalid Sale Id ({sale_id}).")
+
+
+
     def update_sale(self, sale_id:str, customer_id=None, payment_method=None, input_date_time:str|dt.datetime|None=None)->None:
-        if not self.check_id(sale_id):
-            raise InvalidId(f"Invalid Sale Id ({sale_id}).")
+        self.validate_sale(sale_id=sale_id, payment_method=payment_method)        
 
         if customer_id is not None:
             self.total_sales_df.loc[sale_id, 'customer_id'] = customer_id

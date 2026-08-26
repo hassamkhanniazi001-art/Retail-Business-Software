@@ -30,3 +30,7 @@ class InvalidPricelogic(Exception):
 class InvalidPrice(Exception):
     """Raised when Price entered is negaitve or Zero."""
     pass
+
+class PaymentError(Exception):
+    """Raised when payment method entered is not in the written list of Payment menthods in Satandards"""
+    pass

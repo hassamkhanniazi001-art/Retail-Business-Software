@@ -13,13 +13,39 @@ class PurchaseItemsManager:
         )
 
 
+    def validate_purchase_items(self, purchase_item_id=None, transaction_id=None, quantity=None, purchase_price=None):
+        """Just validaes wether the purchase is validate If not It raises Custom errors
+        Have a parameter new that accepts bool if set True that it is by default the purchase would be consisdered 
+        new purchase if False purchase would be considered for update purpose:
+        1. Checks if quantity is not zero or negaitve.
+        2. Checks if purchase_price is not zero or negaitve.
+        3. Checks if purchase_item_id if given wether is present in data or not in order to track data.
+
+       
+        Purpose
+        -------
+        Just to make methods synchronized.""" 
+        if purchase_item_id is not None:
+            if not self.check_id(purchase_item_id):
+                raise InvalidId(f"Invalid Purchase Item ID ({purchase_item_id}).")
+
+        if quantity is not None:
+            if quantity <= 0:
+                raise InvalidQuantity(f"Quantity ({quantity}) shoudl not be less than or equal to zero.")
+
+        if purchase_price is not None:
+            if purchase_price <= 0:
+                raise InvalidPrice(f"purchase Price ({purchase_price}) should not be negative.") 
+
+        if transaction_id is not None :
+            if transaction_id not in self.total_purchase_items_df["transaction_id"].values:
+                raise InvalidId(f"Invalid Transaction ID ({transaction_id}).")
+
+
+
+            
     def add_purchases(self, product_name:str, product_id:str, quantity:int, purchase_price:float, transaction_id:str) :
-        '''Asks for information and makes PurchaseItem objects'''
-        if quantity<=0 :
-            raise InvalidQuantity(f"Quantity ({quantity}) should not be negative.")
-        if  purchase_price<=0:
-            raise InvalidPrice(f"Price ({purchase_price}) should not be negative or Zero.")
-        
+        '''Asks for information and makes PurchaseItem objects'''                                                          
         identity = self.__generate_id()
         self.total_purchase_items_df.loc[identity] = {
             'product_name' : product_name,
@@ -37,7 +63,7 @@ class PurchaseItemsManager:
             raise InvalidId(f"Invalid Purchase Item Id ({purchase_item_id}).")
         
         pre_set_quantity = cast(int, self.total_purchase_items_df.loc[purchase_item_id, "quantity"])
-        pre_set_purchase = cast(float, self.total_purchase_items_df.loc[purchase_item_id, "purcahase_price"])
+        pre_set_purchase = cast(float, self.total_purchase_items_df.loc[purchase_item_id, "purchase_price"])
         actual_quantity = quantity if quantity is not None else pre_set_quantity
         actual_purchase = purchase_price if purchase_price is not None else pre_set_purchase
 

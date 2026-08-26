@@ -2,7 +2,7 @@ import pandas as pd
 import random
 from typing import cast
 
-from utils.helper import IndividualInfo, OptIndividualInfo
+from utils.helper import IndividualInfo
 from utils.standards import Standards
 from utils.exception_handling import InvalidId, InvalidAge
 
@@ -14,9 +14,18 @@ class SupplierManager:
         )
 
 
+    def validate_for_supplier(self, age=None, supp_id=None):
+        if supp_id is not None:
+            if not self.check_id(supp_id ):
+                raise InvalidId(f"Invalid Supplier ID ({supp_id})")
+
+        if age is not None:
+            if age<Standards.minimum_age:
+                raise  InvalidAge(f"Age ({age}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.") 
+
+
     def add_suppliers(self, data:IndividualInfo) -> str:
-        if data['age']<=Standards.minimum_age:
-            raise  InvalidAge(f"Age ({data["age"]}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.")
+        self.validate_for_supplier(age=data["age"])
         
         supplier_id = self.__generate_id()
         self.total_suppliers_df.loc[supplier_id] = {
@@ -30,14 +39,8 @@ class SupplierManager:
         return supplier_id
 
 
-    def update_data(self,supplier_id, data:OptIndividualInfo):
-        if not self.check_id(supplier_id):
-            raise InvalidId(f"Invalid Supplier ID ({supplier_id}).")
-        
-        pre_set_age = cast(int, self.total_suppliers_df.loc[supplier_id, "age"])
-        actual_age = data["age"] if data["age"] is not None else pre_set_age
-        if actual_age < Standards.minimum_age:
-            raise InvalidAge(f"Age ({actual_age}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.")
+    def update_data(self,supplier_id, data:IndividualInfo):
+        self.validate_for_supplier(supp_id=supplier_id, age=data['age'])
 
         if data["name"] is not None:
             self.total_suppliers_df.loc[supplier_id, 'name'] = data["name"]
@@ -50,9 +53,9 @@ class SupplierManager:
         if data["national_id"] is not None:
             self.total_suppliers_df.loc[supplier_id, 'national_id'] = data["national_id"]
         if data["age"] is not None:
-            self.total_suppliers_df.loc[supplier_id, 'age'] = actual_age
-
-
+            self.total_suppliers_df.loc[supplier_id, 'age'] = data["age"]  
+    
+    
     def check_id(self, identity):
         '''Returns the DataFrame containing all the data'''
         return identity in self.total_suppliers_df.index

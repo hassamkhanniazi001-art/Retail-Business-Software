@@ -4,7 +4,8 @@ import pandas as pd
 import dateparser as dp
 from typing import cast
 
-from utils.exception_handling import InvalidId
+from utils.exception_handling import InvalidId, PaymentError
+from utils.standards import Standards
 
 
 class PurchaseManager:
@@ -15,9 +16,24 @@ class PurchaseManager:
         )
 
 
+    def validate_purchase(self, transaction_id=None, payment_method=None):
+        """Validaates if sale is valid:
+        1. Chack if payment_method is supported
+        2. Checks if purchase_id if given wether is present in data."""
+        if payment_method is not None:
+            if payment_method not in Standards.payment_methods:
+                raise PaymentError(f"Payment Method ({payment_method}) not supported by Standards written ({Standards.payment_methods})")
+
+        if transaction_id is not None:
+            if not self.check_id(transaction_id):
+                raise InvalidId(f"Invalid purchase Id ({transaction_id}).")
+
+            
+            
 #TODO: df.index.name = id should have to be mentioned !
     def add_purchase(self, supplier_id:str, payment_method:str, input_date_time:str|dt.datetime) -> str:
         '''Makes Purchase objects and returns the Purchase ID'''
+        self.validate_purchase(payment_method=payment_method)
         identity = self.__generate_id()
 
         if isinstance(input_date_time, str):
@@ -29,6 +45,8 @@ class PurchaseManager:
             'input_date_time' : input_date_time
         }
         return identity
+
+
 
 
     def update_purchase(self, purchase_id, supplier_id=None, payment_method=None,
@@ -47,8 +65,10 @@ class PurchaseManager:
 
 
 
+
     def check_id(self, identity) -> bool:
         return identity in self.total_purchase_df.index
+
     
     
     #  ________________FILE HANDLING_____________________   
@@ -60,6 +80,7 @@ class PurchaseManager:
     def take_data(self, df:pd.DataFrame):
         '''Saves the data that has been given'''
         self.total_purchase_df = df   
+
 
 
 #  _________________Private methods_______________________
