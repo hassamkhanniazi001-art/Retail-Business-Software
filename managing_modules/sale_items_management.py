@@ -1,6 +1,5 @@
 import random
 import pandas as pd
-from typing import cast
 
 from utils.exception_handling import InvalidPrice, InvalidQuantity, InvalidId
 

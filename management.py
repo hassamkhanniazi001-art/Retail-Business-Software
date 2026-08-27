@@ -135,19 +135,20 @@ class Company:
             
     def __purchase_old_product(self, transaction_id, items:list[dict[str, OldItemsInfo]]):
         for item in items:
-            self.purchase_manager.validate_purchase(payment_method=item['payment_mathod'])
+            product_id, product_info = next(iter(item.items()))
+            self.purchase_manager.validate_purchase(payment_method=product_info['payment_method'])
             self.purchase_items_manager.validate_purchase_items(
-                quantity=item['quantity'], purchase_price=item['purchase_price'] 
+                quantity=product_info['quantity'], purchase_price=product_info['purchase_price'] 
                 )
             self.product_manager.validate_product(
-                sale_price=item['sale_price'], purchase_price=item['purchase_price'], product_id=str(item.keys())
+                sale_price=product_info['sale_price'], purchase_price=product_info['purchase_price'], product_id=product_id
                 )
-            self.inventory_manager.validate_for_inventory(quantity=item['quantity'], is_new=False)
+            self.inventory_manager.validate_for_inventory(quantity=product_info['quantity'], is_new=False)
             # COMMITING PART
             
         for item in items:
             product_id, product_info = next(iter(item.items()))
-            data = self.__get_product_data(list(product_id))
+            data = self.__get_product_data([product_id])
             data = cast(dict[str, NewItemsinfo], data)
             data  = {
                 new_item_key : new_item_value
@@ -186,7 +187,7 @@ class Company:
         for product_id, quantity in items.items():
 
             if self.product_manager.check_id(product_id):
-                data = self.__get_product_data(list(items.keys())).values()
+                data = self.__get_product_data(list(items.keys()))
                 data = cast(dict[str, NewItemsinfo], data)
                 max_capacity = data[product_id]['max_capacity']
                 new_quantity = quantity+data[product_id]['quantity']
@@ -405,9 +406,9 @@ class Company:
         self.product_manager.take_data(product)
         purchase = data['purchase'].set_index("transaction_id")
         self.purchase_manager.take_data(purchase)
-        customer = data['customers'].set_index("individual_id")
+        customer = data['customers'].set_index("customer_id")
         self.customer_manager.take_data(customer)
-        suppliers = data['suppliers'].set_index("individual_id")
+        suppliers = data['suppliers'].set_index("supplier_id")
         self.supplier_manager.take_data(suppliers)
         purchase_items = data['purchase_items'].set_index("transaction_item_id")
         self.purchase_items_manager.take_data(purchase_items)
@@ -469,10 +470,10 @@ class Company:
             ```
         '''
         product_df = data['products'][[
-            'category', 'product_name', 'sale_price','purchase_price'
+            'category', 'product_name', 'sale_price','purchase_price', 'product_id'
             ]]
         invent_df = data['products'][[
-            'max_capacity', 'reorder_level', 'quantity'
+            'max_capacity', 'reorder_level', 'quantity', 'product_id'
         ]]
 
         cust_df = data['stake_holders'][

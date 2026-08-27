@@ -1,6 +1,5 @@
 import random 
 import pandas as pd
-from typing import cast
 
 from utils.helper import IndividualInfo
 from utils.standards import Standards

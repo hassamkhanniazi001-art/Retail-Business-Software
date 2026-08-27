@@ -16,7 +16,7 @@ class InventoryManager:
     def _validate_for_old(self, max_capacity=None, reorder_level=None, product_id=None, sale=True):
         """To check if a Product data is validate to update the data of an already existing product."""
         if product_id is not None:
-            if product_id in self.total_inventory_df.index:
+            if product_id not in self.total_inventory_df.index:
                     raise InvalidId(f"Invalid Product ID ({product_id}):ID already present.")
 
             if max_capacity is not None  or reorder_level is not None:
