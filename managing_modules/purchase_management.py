@@ -12,11 +12,11 @@ class PurchaseManager:
     def __init__(self) -> None:
         self.total_purchase_df = pd.DataFrame(
             columns=['supplier_id', 'payment_method', 'input_date_time'],
-            index=pd.Index([], name='transaction_id')
+            index=pd.Index([], name='purchase_id')
         )
 
 
-    def validate_purchase(self, transaction_id=None, payment_method=None):
+    def validate_purchase(self, purchase_id=None, payment_method=None):
         """Validaates if sale is valid:
         1. Chack if payment_method is supported
         2. Checks if purchase_id if given wether is present in data."""
@@ -24,9 +24,9 @@ class PurchaseManager:
             if payment_method not in Standards.payment_methods:
                 raise PaymentError(f"Payment Method ({payment_method}) not supported by Standards written ({Standards.payment_methods})")
 
-        if transaction_id is not None:
-            if not self.check_id(transaction_id):
-                raise InvalidId(f"Invalid purchase Id ({transaction_id}).")
+        if purchase_id is not None:
+            if not self.check_id(purchase_id):
+                raise InvalidId(f"Invalid purchase Id ({purchase_id}).")
 
             
             

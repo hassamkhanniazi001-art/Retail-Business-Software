@@ -12,7 +12,7 @@ class SaleManager:
     def __init__(self) -> None:
         self.total_sales_df = pd.DataFrame(
             columns=['customer_id', 'payment_method', 'input_date_time'],
-            index=pd.Index([], name='transaction_id')
+            index=pd.Index([], name='sale_id')
         )
 
      

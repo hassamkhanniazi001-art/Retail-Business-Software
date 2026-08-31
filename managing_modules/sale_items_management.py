@@ -7,13 +7,13 @@ from utils.exception_handling import InvalidPrice, InvalidQuantity, InvalidId
 class SaleItemsManager:
     def __init__(self) -> None:
         self.total_sale_items_df = pd.DataFrame(
-            columns=['product_name', 'product_id', 'quantity', 'sale_price', 'transaction_id'],
-            index=pd.Index([], name='transaction_item_id')
+            columns=['product_name', 'product_id', 'quantity', 'sale_price', 'sale_id'],
+            index=pd.Index([], name='sale_items_id')
         )
 
  #TODO: have to make a typedict class for sale and purcahse and others
     
-    def add_sales(self, product_name:str, product_id:str, quantity:int, sale_price:float, transaction_id:str) :
+    def add_sales(self, product_name:str, product_id:str, quantity:int, sale_price:float, sale_id:str) :
         '''Asks for information and makes SaleItems objects'''
         self.validate_sale_items(sale_price=sale_price, quantity=quantity,
                            )
@@ -24,11 +24,11 @@ class SaleItemsManager:
             'product_id' : product_id,
             'quantity' : quantity,
             'sale_price' : sale_price,
-            'transaction_id' : transaction_id
+            'sale_id' : sale_id
         }
 
 
-    def validate_sale_items(self, sale_item_id=None, transaction_id=None, quantity=None, sale_price=None):
+    def validate_sale_items(self, sale_item_id=None, sale_id=None, quantity=None, sale_price=None):
         """Just validaes wether the sale is validate If not It raises Custom errors
         Have a parameter new that accepts bool if set True that it is by default the sale would be consisdered 
         new sale if False sale would be considered for update purpose:
@@ -52,14 +52,14 @@ class SaleItemsManager:
             if sale_price <= 0:
                 raise InvalidPrice(f"sale Price ({sale_price}) should not be negative.") 
 
-        if transaction_id is not None :
-            if transaction_id not in self.total_sale_items_df["transaction_id"].values:
-                raise InvalidId(f"Invalid Transaction ID ({transaction_id}).")  
+        if sale_id is not None :
+            if sale_id not in self.total_sale_items_df["sale_id"].values:
+                raise InvalidId(f"Invalid Transaction ID ({sale_id}).")  
 
 
 
         
-    def update_sale_item(self, sale_item_id, product_id=None, transaction_id=None, quantity=None,
+    def update_sale_item(self, sale_item_id, product_id=None, sale_id=None, quantity=None,
                           sale_price=None, product_name=None)->None:
         self.validate_sale_items(sale_price=sale_price, quantity=quantity,
                            sale_item_id=sale_item_id)
@@ -68,8 +68,8 @@ class SaleItemsManager:
             self.total_sale_items_df.loc[sale_item_id, 'product_id'] = product_id
         if quantity is not None:
             self.total_sale_items_df.loc[sale_item_id, 'quantity'] = int(quantity)
-        if transaction_id is not None:
-            self.total_sale_items_df.loc[sale_item_id, 'transaction_id'] = transaction_id
+        if sale_id is not None:
+            self.total_sale_items_df.loc[sale_item_id, 'sale_id'] = sale_id
         if sale_price is not None:
             self.total_sale_items_df.loc[sale_item_id, 'sale_price'] = float(sale_price)
         if product_name is not None:
@@ -77,9 +77,9 @@ class SaleItemsManager:
 
 
 
-    def track_sale_item_by_sale_id(self, transaction_id) -> pd.DataFrame|pd.Series|None:
-        '''Returns a DataFrame containing data for all saleItems with provided transaction_id'''
-        df = self.total_sale_items_df[self.total_sale_items_df["transaction_id"]==transaction_id]
+    def track_sale_item_by_sale_id(self, sale_id) -> pd.DataFrame|pd.Series|None:
+        '''Returns a DataFrame containing data for all saleItems with provided sale_id'''
+        df = self.total_sale_items_df[self.total_sale_items_df["sale_id"]==sale_id]
         if df.empty:
             return None
         return df

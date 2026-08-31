@@ -3,3 +3,4 @@
 /__pycache__
 managing_modules/__pycache__
 utils/__pycache__
+*.ipynb

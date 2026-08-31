@@ -23,6 +23,9 @@ class SupplierManager:
                 raise  InvalidAge(f"Age ({age}) should be at least equal to the Mininmum Age ({Standards.minimum_age}) written in Standards.") 
 
 
+    def validate_data_integrity(self):
+        pass        
+
     def add_suppliers(self, data:IndividualInfo) -> str:
         self.validate_for_supplier(age=data["age"])
         

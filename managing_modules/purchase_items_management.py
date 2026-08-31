@@ -8,12 +8,12 @@ from utils.exception_handling import InvalidPrice, InvalidQuantity, InvalidId
 class PurchaseItemsManager:
     def __init__(self) -> None:
         self.total_purchase_items_df = pd.DataFrame(
-            columns=['product_name', 'product_id', 'quantity', 'purchase_price', 'transaction_id'],
-            index=pd.Index([], name='transaction_item_id')
+            columns=['product_name', 'product_id', 'quantity', 'purchase_price', 'purchase_id'],
+            index=pd.Index([], name='purchase_items_id')
         )
 
 
-    def validate_purchase_items(self, purchase_item_id=None, transaction_id=None, quantity=None, purchase_price=None):
+    def validate_purchase_items(self, purchase_item_id=None, purchase_id=None, quantity=None, purchase_price=None):
         """Just validaes wether the purchase is validate If not It raises Custom errors
         Have a parameter new that accepts bool if set True that it is by default the purchase would be consisdered 
         new purchase if False purchase would be considered for update purpose:
@@ -37,14 +37,14 @@ class PurchaseItemsManager:
             if purchase_price <= 0:
                 raise InvalidPrice(f"purchase Price ({purchase_price}) should not be negative.") 
 
-        if transaction_id is not None :
-            if transaction_id not in self.total_purchase_items_df["transaction_id"].values:
-                raise InvalidId(f"Invalid Transaction ID ({transaction_id}).")
+        if purchase_id is not None :
+            if purchase_id not in self.total_purchase_items_df["purchase_id"].values:
+                raise InvalidId(f"Invalid Transaction ID ({purchase_id}).")
 
 
 
             
-    def add_purchases(self, product_name:str, product_id:str, quantity:int, purchase_price:float, transaction_id:str) :
+    def add_purchases(self, product_name:str, product_id:str, quantity:int, purchase_price:float, purchase_id:str) :
         '''Asks for information and makes PurchaseItem objects'''                                                          
         identity = self.__generate_id()
         self.total_purchase_items_df.loc[identity] = {
@@ -52,12 +52,12 @@ class PurchaseItemsManager:
             'product_id' : product_id,
             'quantity' : quantity,
             'purchase_price' : purchase_price,
-            'transaction_id' : transaction_id
+            'purchase_id' : purchase_id
         }
 
     
     
-    def update_purchase_item(self, purchase_item_id:str, transaction_id:str|None=None, quantity:int|None=None, product_id:str|None=None,
+    def update_purchase_item(self, purchase_item_id:str, purchase_id:str|None=None, quantity:int|None=None, product_id:str|None=None,
                               purchase_price:float|None=None, product_name:str|None=None) -> None:
         if not self.check_id(purchase_item_id):
             raise InvalidId(f"Invalid Purchase Item Id ({purchase_item_id}).")
@@ -76,8 +76,8 @@ class PurchaseItemsManager:
             self.total_purchase_items_df.loc[purchase_item_id, 'product_id'] = product_id
         if quantity is not None:
             self.total_purchase_items_df.loc[purchase_item_id, 'quantity'] = int(actual_quantity)
-        if transaction_id is not None:
-            self.total_purchase_items_df.loc[purchase_item_id, 'transaction_id'] = transaction_id
+        if purchase_id is not None:
+            self.total_purchase_items_df.loc[purchase_item_id, 'purchase_id'] = purchase_id
         if purchase_price is not None:
             self.total_purchase_items_df.loc[purchase_item_id, 'purchase_price'] = actual_purchase
         if product_name is not None:
@@ -86,9 +86,9 @@ class PurchaseItemsManager:
 
 
 
-    def track_purchase_item_by_purchase_id(self, transaction_id) -> pd.DataFrame|pd.Series|None:
-        '''Returns a DataFrame containing data for all PurchaseItems with provided transaction_id'''
-        df = self.total_purchase_items_df[self.total_purchase_items_df["transaction_id"]==transaction_id]
+    def track_purchase_item_by_purchase_id(self, purchase_id) -> pd.DataFrame|pd.Series|None:
+        '''Returns a DataFrame containing data for all PurchaseItems with provided purchase_id'''
+        df = self.total_purchase_items_df[self.total_purchase_items_df["purchase_id"]==purchase_id]
         if df.empty:
             return None
         else:

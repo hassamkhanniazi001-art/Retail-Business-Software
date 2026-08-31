@@ -1,19 +1,19 @@
-product_name                , product_id, quantity, unit_price, transaction_id, transaction_item_id, type
-Wireless Mouse              , P001      ,       20,       1250, PUR001          , PI001              , Purchase
-USB-C Charging Cable        , P002      ,       35,        560, PUR002          , PI002              , Purchase
-A4 Copy Paper 500 Sheets    , P003      ,       18,       1120, PUR003          , PI003              , Purchase
-Ballpoint Pen Blue          , P004      ,       80,         42, PUR004          , PI004              , Purchase
-Stainless Steel Water Bottle, P005      ,       15,       1210, PUR005          , PI005              , Purchase
-LED Desk Lamp               , P006      ,       12,       2240, PUR006          , PI006              , Purchase
-Keyboard                    , P010      ,       25,       1810, PUR001          , PI007              , Purchase
-Notebook A5                 , P007      ,       60,        190, PUR003          , PI008              , Purchase
-Bluetooth Speaker           , P008      ,       10,       2950, PUR005          , PI009              , Purchase
-Wireless Mouse              , P001      ,        3,       1850, SAL001          , SI001              , Sale
-USB-C Charging Cable        , P002      ,        5,        950, SAL002          , SI002              , Sale
-Notebook A5                 , P007      ,        4,        320, SAL002          , SI003              , Sale
-Ballpoint Pen Blue          , P004      ,       12,         70, SAL003          , SI004              , Sale
-Bluetooth Speaker           , P008      ,        2,       4200, SAL004          , SI005              , Sale
-LED Desk Lamp               , P006      ,        1,       3250, SAL005          , SI006              , Sale
-Keyboard                    , P010      ,        2,       2600, SAL005          , SI007              , Sale
-Stainless Steel Water Bottle, P005      ,        3,       1850, SAL006          , SI008              , Sale
-A4 Copy Paper 500 Sheets    , P003      ,        2,       1450, SAL006          , SI009              , Sale
+transaction_item_id, product_name                , product_id, quantity, transaction_id, unit_price, type
+PI001              , Wireless Mouse              , P001      ,       20, PUR001        ,     1250.0, Purchase
+PI002              , USB-C Charging Cable        , P002      ,       35, PUR002        ,      560.0, Purchase
+PI003              , A4 Copy Paper 500 Sheets    , P003      ,       18, PUR003        ,     1120.0, Purchase
+PI004              , Ballpoint Pen Blue          , P004      ,       80, PUR004        ,       42.0, Purchase
+PI005              , Stainless Steel Water Bottle, P005      ,       15, PUR005        ,     1210.0, Purchase
+PI006              , LED Desk Lamp               , P006      ,       12, PUR006        ,     2240.0, Purchase
+PI007              , Keyboard                    , P010      ,       25, PUR001        ,     1810.0, Purchase
+PI008              , Notebook A5                 , P007      ,       60, PUR003        ,      190.0, Purchase
+PI009              , Bluetooth Speaker           , P008      ,       10, PUR005        ,     2950.0, Purchase
+SI001              , Wireless Mouse              , P001      ,        3, SAL001        ,     1850.0, Sale
+SI002              , USB-C Charging Cable        , P002      ,        5, SAL002        ,      950.0, Sale
+SI003              , Notebook A5                 , P007      ,        4, SAL002        ,      320.0, Sale
+SI004              , Ballpoint Pen Blue          , P004      ,       12, SAL003        ,       70.0, Sale
+SI005              , Bluetooth Speaker           , P008      ,        2, SAL004        ,     4200.0, Sale
+SI006              , LED Desk Lamp               , P006      ,        1, SAL005        ,     3250.0, Sale
+SI007              , Keyboard                    , P010      ,        2, SAL005        ,     2600.0, Sale
+SI008              , Stainless Steel Water Bottle, P005      ,        3, SAL006        ,     1850.0, Sale
+SI009              , A4 Copy Paper 500 Sheets    , P003      ,        2, SAL006        ,     1450.0, Sale
