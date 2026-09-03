@@ -1,0 +1,15 @@
+transaction_items_id, product_name                , product_id, quantity, transaction_id, unit_price, type    , exception
+PI001               , Wireless Mouse              , wrong     , 20      , PUR001        , 1250.0    , Purchase, InvalidId
+PI002               , USB-C Charging Cable        , P002      , -2      , PUR002        , 560.0     , Purchase, InvalidQuantity
+PI003               , A4 Copy Paper 500 Sheets    , P003      , 18      , wrong         , 1120.0    , Purchase, InvalidId
+wrong               , Ballpoint Pen Blue          , P004      , 80      , PUR004        , 42.0      , Purchase, InvalidId
+PI005               , Stainless Steel Water Bottle, P005      , 15      , PUR005        , 0         , Purchase, InvalidPrice
+PI006               , LED Desk Lamp               , P006      , 12      , PUR006        , -1000     , Purchase, InvalidPrice
+PI007               , Keyboard                    , P010      , 0       , PUR001        , 1810.0    , Purchase, InvalidQuantity
+SI001               , Wireless Mouse              , P001      , 3       , wrong         , 1850.0    , Sale    , InvalidId
+SI002               , USB-C Charging Cable        , P002      , 0       , SAL002        , 950.0     , Sale    , InvalidQuantity
+SI003               , Notebook A5                 , P007      , 4       , SAL002        , -1233     , Sale    , InvalidPrice
+SI004               , Ballpoint Pen Blue          , P004      , 12      , SAL003        , 0         , Sale    , InvalidPrice
+SI005               , Bluetooth Speaker           , wrong     , 2       , SAL004        , 4200.0    , Sale    , InvalidId
+SI006               , LED Desk Lamp               , P006      , -12     , SAL005        , 3250.0    , Sale    , InvalidQuantity
+wrong               , LED Desk Lamp               , P006      , 1       , SAL005        , 3250.0    , Sale    , InvalidId

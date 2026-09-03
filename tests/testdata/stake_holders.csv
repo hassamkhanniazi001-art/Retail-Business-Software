@@ -1,0 +1,10 @@
+individual_id, address   , national_id    , age , phone       , email                         , name                  , type    , exception
+C001         , Lahore    , 35202-4817263-7, 10  , 0301-7284516, ahmad.raza@example.com        , Ahmad Raza            , Customer, InvalidAge
+wrong        , Rawalpindi, 37405-1638294-1, 34  , 0321-6142087, sana.ali@example.com          , Sana Ali              , Customer, InvalidId
+C003         , Lahore    , 35201-9046172-5, -123, 0333-4872159, hamza.khan@example.com        , Hamza Khan            , Customer, InvalidAge
+C004         , Peshawar  , 17301-7284516-3, 0   , 0300-8529417, nida.ahmed@example.com        , Nida Ahmed            , Customer, InvalidAge
+C005         , Multan    , 36102-5173846-9, 37  , 0312-6931845, usman.javed@example.com       , Usman Javed           , Customer, 
+S002         , Islamabad , 61101-7392518-3, 0   , 0322-5184637, capital.supplies@example.com  , Capital Supplies      , Supplier, InvalidAge
+wrong        , Rawalpindi, 37405-2618394-7, 52  , 0315-6742189, prime.distributors@example.com, Prime Distributors    , Supplier, InvalidId
+S004         , Lahore    , 35202-6158372-1, -123, 0335-4827169, metro.wholesale@example.com   , Metro Wholesale       , Supplier, InvalidAge
+S005         , Multan    , 36101-8246173-9, 12  , 0306-7139254, southern.goods@example.com    , Southern Goods Traders, Supplier, InvalidAge

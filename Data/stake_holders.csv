@@ -1,14 +1,14 @@
-individual_id, address                  , national_id    , age, phone       , email                         , name                  , type
-C001         , "Lahore        """       , 35202-4817263-7,  29, 0301-7284516, ahmad.raza@example.com        , Ahmad Raza            , Customer
-C002         , "Rawalpindi"""           , 37405-1638294-1,  34, 0321-6142087, sana.ali@example.com          , Sana Ali              , Customer
-C003         , "Lahore           """    , 35201-9046172-5,  26, 0333-4872159, hamza.khan@example.com        , Hamza Khan            , Customer
-C004         , "Peshawar """            , 17301-7284516-3,  41, 0300-8529417, nida.ahmed@example.com        , Nida Ahmed            , Customer
-C005         , "Multan             """  , 36102-5173846-9,  37, 0312-6931845, usman.javed@example.com       , Usman Javed           , Customer
-C006         , "Islamabad            """, 61101-3847291-7,  31, 0345-7216384, maryam.shah@example.com       , Maryam Shah           , Customer
-C007         , "Faisalabad"""           , 33100-6284517-2,  24, 0308-5462173, bilal.hassan@example.com      , Bilal Hassan          , Customer
-C008         , "Lahore       """        , 35202-7153928-4,  45, 0334-6815297, farah.iqbal@example.com       , Farah Iqbal           , Customer
-S001         , "Lahore         """      , 35201-4827163-5,  46, 0300-4216875, lahore.trade@example.com      , Lahore Trade Links    , Supplier
-S002         , "Islamabad      """      , 61101-7392518-3,  39, 0322-5184637, capital.supplies@example.com  , Capital Supplies      , Supplier
-S003         , "Rawalpindi        """   , 37405-2618394-7,  52, 0315-6742189, prime.distributors@example.com, Prime Distributors    , Supplier
-S004         , "Lahore  """             , 35202-6158372-1,  43, 0335-4827169, metro.wholesale@example.com   , Metro Wholesale       , Supplier
-S005         , "Multan """              , 36101-8246173-9,  48, 0306-7139254, southern.goods@example.com    , Southern Goods Traders, Supplier
+individual_id, address                        , national_id    , age, phone       , email                         , name                  , type
+C001         , """Lahore        """""""       , 35202-4817263-7,  29, 0301-7284516, ahmad.raza@example.com        , Ahmad Raza            , Customer
+C002         , """Rawalpindi"""""""           , 37405-1638294-1,  34, 0321-6142087, sana.ali@example.com          , Sana Ali              , Customer
+C003         , """Lahore           """""""    , 35201-9046172-5,  26, 0333-4872159, hamza.khan@example.com        , Hamza Khan            , Customer
+C004         , """Peshawar """""""            , 17301-7284516-3,  41, 0300-8529417, nida.ahmed@example.com        , Nida Ahmed            , Customer
+C005         , """Multan             """""""  , 36102-5173846-9,  37, 0312-6931845, usman.javed@example.com       , Usman Javed           , Customer
+C006         , """Islamabad            """"""", 61101-3847291-7,  31, 0345-7216384, maryam.shah@example.com       , Maryam Shah           , Customer
+C007         , """Faisalabad"""""""           , 33100-6284517-2,  24, 0308-5462173, bilal.hassan@example.com      , Bilal Hassan          , Customer
+C008         , """Lahore       """""""        , 35202-7153928-4,  45, 0334-6815297, farah.iqbal@example.com       , Farah Iqbal           , Customer
+S001         , """Lahore         """""""      , 35201-4827163-5,  46, 0300-4216875, lahore.trade@example.com      , Lahore Trade Links    , Supplier
+S002         , """Islamabad      """""""      , 61101-7392518-3,  39, 0322-5184637, capital.supplies@example.com  , Capital Supplies      , Supplier
+S003         , """Rawalpindi        """""""   , 37405-2618394-7,  52, 0315-6742189, prime.distributors@example.com, Prime Distributors    , Supplier
+S004         , """Lahore  """""""             , 35202-6158372-1,  43, 0335-4827169, metro.wholesale@example.com   , Metro Wholesale       , Supplier
+S005         , """Multan """""""              , 36101-8246173-9,  48, 0306-7139254, southern.goods@example.com    , Southern Goods Traders, Supplier
