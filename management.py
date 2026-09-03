@@ -398,8 +398,12 @@ class Company:
         return d
 
 #TODO: have to divide the company class 
-    def save_data(self) -> None:
-        list_paths = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
+    def save_data(self, test_data=False) -> None:
+        if not test_data:
+            list_paths = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
+        else:
+            list_paths = ['testdata/items.csv', 'testdata/products.csv', 'testdata/stake_holders.csv', 'testdata/transactions.csv']
+
         for path in list_paths:
             path = Path(path)
             
@@ -424,8 +428,8 @@ class Company:
 
 
     def load_data(self):
-        raw_data = self.__read_csv()
-        data = self.__assign_df(raw_data)
+        raw_data = self.read_csv()
+        data = self.assign_df(raw_data)
 #TODO: have to make a column property of each manager so to make another exception layer
         sale = data['sale'].set_index("transaction_id")
         self.sale_manager.take_data(sale)
@@ -446,37 +450,48 @@ class Company:
 
 
 #TODO: change Id prefixes for class managers as AI suggested
-    def __read_csv(self) -> dict[str, pd.DataFrame]:
+    def read_csv(self, test_data=False) -> dict[str, pd.DataFrame]:
         '''Read all csv files and return the raw data in a dict 
         containing 4 raw dataFrames with following key:
         
         Keys
         ---
         stake_holders, items, transactions, products'''
-        list_paths = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
+        if not test_data:
+            list_paths = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
+        else:
+            list_paths = ['tests/testdata/products.csv', 'tests/testdata/stake_holders.csv']
         for path in list_paths:
             path = Path(path)
-            
+
             if not path.exists():
                 raise FileNotFoundError(f"Missing retail data file: {path.name}")
                 
             if not path.is_file():
                 raise IsADirectoryError(f"Expected a file, but found a directory: {path}")
-          
-        stake_holders = pd.read_csv('data/stake_holders.csv', sep=r'\s*,\s*',engine='python')      
-        items = pd.read_csv('data/items.csv', sep=r'\s*,\s*', engine='python')
-        transactions = pd.read_csv("data/transactions.csv", sep=r'\s*,\s*', engine='python')
-        products =  pd.read_csv("data/products.csv", sep=r'\s*,\s*', engine='python')
 
-        return {
-            'stake_holders' : stake_holders,
-            'items' : items,
-            'transactions' : transactions,
-            'products' : products
-        }
+        if test_data:
+            stake_holders = pd.read_csv('tests/testdata/stake_holders.csv', sep=r'\s*,\s*', engine='python')
+            products = pd.read_csv("tests/testdata/products.csv", sep=r'\s*,\s*', engine='python')
+            return {
+                'stake_holders': stake_holders,
+                'products': products
+            }
 
-    
-    def __assign_df(self, data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+        else:
+            items = pd.read_csv('data/items.csv', sep=r'\s*,\s*', engine='python')
+            transactions = pd.read_csv("data/transactions.csv", sep=r'\s*,\s*', engine='python')
+            stake_holders = pd.read_csv('data/stake_holders.csv', sep=r'\s*,\s*', engine='python')
+            products = pd.read_csv("data/products.csv", sep=r'\s*,\s*', engine='python')
+            return {
+                'stake_holders' : stake_holders,
+                'items' : items,
+                'transactions' : transactions,
+                'products' : products
+            }
+
+
+    def assign_df(self, data:dict[str, pd.DataFrame], test_data=False) -> dict[str, pd.DataFrame]:
         '''Takes data with combined dataFrames and returns dataFrame
         syncronized with main data
         
@@ -512,37 +527,44 @@ class Company:
         cust_df.rename(columns={'individual_id':'customer_id'}, inplace=True)
         supp_df.rename(columns={'individual_id':'supplier_id'}, inplace=True)
 
-        purchse_items = data['items'][
-            data['items']['type'] == 'Purchase'
-            ].drop(columns='type')
-        purchse_items.rename(columns={
-            "unit_price":"purchase_price", 
-            "transaction_id":"purchase_id"
-            }, inplace=True) 
-        sale_items = data['items'][
-            data['items']['type'] == 'Sale'
-            ].drop(columns='type')
-        sale_items.rename(columns={
-            "unit_price":"sale_price", 
-            "transaction_id":"sale_id"
-            }, inplace=True) 
+        if not test_data:
+            purchse_items = data['items'][
+                data['items']['type'] == 'Purchase'
+                ].drop(columns='type')
+            purchse_items.rename(columns={
+                "unit_price":"purchase_price", 
+                "transaction_id":"purchase_id"
+                }, inplace=True) 
+            sale_items = data['items'][
+                data['items']['type'] == 'Sale'
+                ].drop(columns='type')
+            sale_items.rename(columns={
+                "unit_price":"sale_price", 
+                "transaction_id":"sale_id"
+                }, inplace=True) 
 
-        purchase = data['transactions'][
-            data['transactions']['type'] == 'Purchase'
-            ].drop(columns='type')
-        purchase.rename(columns={'individual_id':'supplier_id'}, inplace=True)
-        sale = data['transactions'][
-            data['transactions']['type'] == 'Sale'
-            ].drop(columns='type')
-        sale.rename(columns={'individual_id':'customer_id'}, inplace=True)
+            purchase = data['transactions'][
+                data['transactions']['type'] == 'Purchase'
+                ].drop(columns='type')
+            purchase.rename(columns={'individual_id':'supplier_id'}, inplace=True)
+            sale = data['transactions'][
+                data['transactions']['type'] == 'Sale'
+                ].drop(columns='type')
+            sale.rename(columns={'individual_id':'customer_id'}, inplace=True)
 
+            return {
+                'customers' : cust_df,
+                'products' : product_df,
+                'inventory' : invent_df,
+                'suppliers' : supp_df,
+                'purchase_items' : purchse_items,
+                'sale_items' : sale_items,
+                'purchase' : purchase,
+                'sale' : sale
+            }
         return {
-            'customers' : cust_df,
-            'products' : product_df,
-            'inventory' : invent_df,
-            'suppliers' : supp_df,
-            'purchase_items' : purchse_items,
-            'sale_items' : sale_items,
-            'purchase' : purchase,
-            'sale' : sale
-        }
+                'customers' : cust_df,
+                'products' : product_df,
+                'inventory' : invent_df,
+                'suppliers' : supp_df
+                }

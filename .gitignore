@@ -4,3 +4,5 @@
 managing_modules/__pycache__
 utils/__pycache__
 *.ipynb
+*__pycache__
+.pytest_cache

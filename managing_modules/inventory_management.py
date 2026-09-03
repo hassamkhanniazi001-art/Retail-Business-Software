@@ -2,7 +2,7 @@ import pandas as pd
 from typing import cast
 
 
-from utils.exception_handling import InvalidQuantity, InvalidId, StorageError, InvalidStorageLogic
+from utils.exception_handling import InvalidQuantity, InvalidId,  InvalidStorageLogic
 
 
 class InventoryManager:
@@ -91,9 +91,9 @@ class InventoryManager:
             return None
         
         data = self.total_inventory_df.loc[product_id]
-        quantity = cast(int, data.quantity.values)
-        max_capacity = cast(int, data.quantity.values)
-        reorder_level = cast(int, data.reorder_level.values)
+        quantity = cast(int, data.quantity)
+        max_capacity = cast(int, data.quantity)
+        reorder_level = cast(int, data.reorder_level)
         return {
         'quantity':quantity,
         'max_capacity':max_capacity,

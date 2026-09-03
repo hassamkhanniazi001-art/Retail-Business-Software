@@ -1,7 +1,8 @@
 import random
 import pandas as pd
 
-from utils.exception_handling import InvalidId, InvalidPricelogic, InvalidPrice
+from utils.exception_handling import InvalidId, InvalidPriceLogic, InvalidPrice
+
 class ProductManager:
     def __init__(self) -> None:
         self.total_products_df = pd.DataFrame(
@@ -39,11 +40,11 @@ class ProductManager:
             sale = sale_price if sale_price is not None else product_data["sale_price"]
 
             if sale<=cost:
-                raise InvalidPricelogic(f"Sale Price ({sale}) should be greater than Purchase Price ({cost}).")
+                raise InvalidPriceLogic(f"Sale Price ({sale}) should be greater than PurchaseL Price ({cost}).")
 
         if sale_price is not None and purchase_price is not None:
             if sale_price<=purchase_price:
-                raise InvalidPricelogic(f"Sale Price ({sale_price}) should be greater than Purchase Price ({purchase_price}).")
+                raise InvalidPriceLogic(f"Sale Price ({sale_price}) should be greater than Purchase Price ({purchase_price}).")
 
             
 
