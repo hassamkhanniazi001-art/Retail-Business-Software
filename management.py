@@ -63,16 +63,16 @@ class Company:
         purchase_items['type'] = 'Purchase'
         sale_items['type'] = 'Sale'
 
-        purchase_items.index.rename(name="transaction_items_id", inplace=True)
-        sale_items.index.rename(name="transaction_items_id", inplace=True)
+        purchase_items.index.rename(name="transaction_item_id", inplace=True)
+        sale_items.index.rename(name="transaction_item_id", inplace=True)
 
         sale_items.rename(columns={
             "sale_price" : "unit_price",
-            "sale_id" : "transaction_id"
+            "transaction_id" : "transaction_id"
             }, inplace=True)
         purchase_items.rename(columns={
             "purchase_price" : "unit_price",
-            "purchase_id" : "transaction_id"
+            "transaction_id" : "transaction_id"
             }, inplace=True)
         
         df = pd.concat(
@@ -123,7 +123,7 @@ class Company:
             return None
 
 
-    def __purchases_new_product(self, purchase_id, items:list[NewItemsinfo]) -> dict[str, str]:
+    def __purchases_new_product(self, transaction_id, items:list[NewItemsinfo]) -> dict[str, str]:
         '''Add purchases and data in the company data and returns the ids with respect to name provided
         
         Note :
@@ -152,7 +152,7 @@ class Company:
             self.inventory_manager.new_products(product_id=product_id, quantity=data['quantity'],  max_capacity=data['max_capacity'],
                                                     reorder_level=data['reorder_level'])
             self.purchase_items_manager.add_purchases(
-                                    purchase_id=purchase_id,  product_id=product_id, product_name=data['product_name'],
+                                    transaction_id=transaction_id,  product_id=product_id, product_name=data['product_name'],
                                     purchase_price=data['purchase_price'], quantity=data['quantity']
                                         )
             total_pro_ids[data['product_name']] = product_id
@@ -160,10 +160,10 @@ class Company:
 
         
             
-    def __purchase_old_product(self, purchase_id, items:list[dict[str, OldItemsInfo]]):
+    def __purchase_old_product(self, transaction_id, items:list[dict[str, OldItemsInfo]]):
         for item in items:
             product_id, product_info = next(iter(item.items()))
-            self.purchase_manager.validate_purchase(payment_method=product_info['payment_method'], purchase_id=purchase_id)
+            self.purchase_manager.validate_purchase(payment_method=product_info['payment_method'], transaction_id=transaction_id)
             self.purchase_items_manager.validate_purchase_items(
                 quantity=product_info['quantity'], purchase_price=product_info['purchase_price'] 
                 )
@@ -185,7 +185,7 @@ class Company:
             data = cast(NewItemsinfo, data)
 
             self.purchase_items_manager.add_purchases(product_id=product_id, product_name=data['product_name'],
-                                purchase_price=product_info['purchase_price'], purchase_id=purchase_id,
+                                purchase_price=product_info['purchase_price'], transaction_id=transaction_id,
                                 quantity=product_info['quantity'])
             self.product_manager.update_pro_data(product_id=product_id, new_cost=product_info['purchase_price'],
                                                  new_sale=product_info['sale_price'])
@@ -195,6 +195,21 @@ class Company:
 
 
 
+    def track_transaction_items_by_transaction_id(self, transaction_id: str, is_sale=True) -> pd.DataFrame|pd.Series|None:
+        """Returns the df of transaction_items with given transaction_id 
+        
+        Parameters
+        ----------
+        * is_sale : bool = if set True then company will find for sale_items if set False company will find for purchase_items.
+        """
+        if is_sale:
+            record = self.sale_items_manager.track_sale_item_by_sale_id(transaction_id)
+        else:
+            record = self.purchase_items_manager.track_purchase_item_by_purchase_id(transaction_id)
+
+        return record
+
+    
     def purchase_possible(self, items:dict[str, int]) -> dict[str, bool|None|tuple[int, int]]:
         '''Checks wether the purchase is possible by passing following conditions:
         * Wether there is any product with given product_id
@@ -207,6 +222,8 @@ class Company:
         * (new_quantity, max_capacity) : if quantity is exceeding the set limit of max_capacity 
         (new_quantity=original+given_quantity)
         
+        * False : if quantity is negative or zero.
+
         * None : if product_id is not present in the data'''
 
         result: dict[str, bool|None|tuple[int, int]] = {}
@@ -216,14 +233,19 @@ class Company:
             if self.product_manager.check_id(product_id):
                 data = self.__get_product_data(list(items.keys()))
                 data = cast(dict[str, NewItemsinfo], data)
-                max_capacity = data[product_id]['max_capacity']
-                new_quantity = quantity+data[product_id]['quantity']
-
+    
+                max_capacity:int = data[product_id]['max_capacity'] 
+                old_quantity:int = data[product_id]['quantity']
+                new_quantity:int = quantity + old_quantity
+                
                 if new_quantity > max_capacity:
                     result[product_id] = (new_quantity, max_capacity)
                 else:
                     result[product_id] = True
-
+                
+                if quantity <= 0:
+                    result[product_id] = False
+            
             else:
                 result[product_id] = None
 
@@ -262,17 +284,17 @@ class Company:
         #  ========= COMMITING PART ============
 #TODO: have to make an axception layer for sale if demand is increasing from avaliable stock
         if  (len(new_items)!=0) or (len(old_items) != 0):
-            purchase_id = self.purchase_manager.add_purchase(
+            transaction_id = self.purchase_manager.add_purchase(
                 supplier_id=supplier_id, payment_method=payment_method,
                 input_date_time=input_date_time
                 )
             if len(old_items) != 0:
                 self.__purchase_old_product(
-                    purchase_id=purchase_id, items=old_items
+                    transaction_id=transaction_id, items=old_items
                     )
             if len(new_items) != 0:
                 product_ids = self.__purchases_new_product(
-                    purchase_id=purchase_id, items=new_items
+                    transaction_id=transaction_id, items=new_items
                     )
                 return product_ids
 
@@ -353,7 +375,7 @@ class Company:
             data = cast(NewItemsinfo, data)
             self.sale_items_manager.add_sales(
                 product_id=key, sale_price=data['sale_price'], quantity=items[key],
-                sale_id=sale_identity, product_name=data['product_name']
+                transaction_id=sale_identity, product_name=data['product_name']
             )
             remaining_quantity = data['quantity'] - items[key]
             self.inventory_manager.update_data(product_id=key, new_quantity=remaining_quantity)
@@ -427,10 +449,10 @@ class Company:
 # TODO: have to make a structural base class for couple managers to ne inherited 
 
 
-    def load_data(self):
-        raw_data = self.read_csv()
-        data = self.assign_df(raw_data)
-#TODO: have to make a column property of each manager so to make another exception layer
+    def load_data(self, is_test_data=False) -> None:
+        raw_data = self.read_csv(test_data=is_test_data)
+        data = self.assign_df(raw_data, test_data=is_test_data)
+
         sale = data['sale'].set_index("transaction_id")
         self.sale_manager.take_data(sale)
         product = data['products'].set_index("product_id")
@@ -449,6 +471,7 @@ class Company:
         self.inventory_manager.take_data(inventory)
 
 
+#TODO: have to make a column property of each manager so to make another exception layer
 #TODO: change Id prefixes for class managers as AI suggested
     def read_csv(self, test_data=False) -> dict[str, pd.DataFrame]:
         '''Read all csv files and return the raw data in a dict 
@@ -458,59 +481,67 @@ class Company:
         ---
         stake_holders, items, transactions, products'''
         if not test_data:
-            list_paths = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
+            list_paths_names = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
         else:
-            list_paths = ['tests/testdata/products.csv', 'tests/testdata/stake_holders.csv']
-        for path in list_paths:
+            list_paths_names = ['tests/testdata/products.csv', 'tests/testdata/stake_holders.csv', "tests/testdata/items.csv", "tests/testdata/transactions.csv"]
+
+        for path in list_paths_names:
             path = Path(path)
 
             if not path.exists():
-                raise FileNotFoundError(f"Missing retail data file: {path.name}")
-                
+                raise FileNotFoundError(f"Missing retail data file: {path.name}")    
             if not path.is_file():
                 raise IsADirectoryError(f"Expected a file, but found a directory: {path}")
 
         if test_data:
             stake_holders = pd.read_csv('tests/testdata/stake_holders.csv', sep=r'\s*,\s*', engine='python')
             products = pd.read_csv("tests/testdata/products.csv", sep=r'\s*,\s*', engine='python')
-            return {
-                'stake_holders': stake_holders,
-                'products': products
-            }
-
+            items = pd.read_csv('tests/testdata/items.csv', sep=r'\s*,\s*', engine='python')
+            transactions = pd.read_csv("tests/testdata/transactions.csv", sep=r'\s*,\s*', engine='python')
+    
         else:
             items = pd.read_csv('data/items.csv', sep=r'\s*,\s*', engine='python')
             transactions = pd.read_csv("data/transactions.csv", sep=r'\s*,\s*', engine='python')
             stake_holders = pd.read_csv('data/stake_holders.csv', sep=r'\s*,\s*', engine='python')
             products = pd.read_csv("data/products.csv", sep=r'\s*,\s*', engine='python')
-            return {
+
+        return {
                 'stake_holders' : stake_holders,
                 'items' : items,
                 'transactions' : transactions,
                 'products' : products
             }
 
-
+    
     def assign_df(self, data:dict[str, pd.DataFrame], test_data=False) -> dict[str, pd.DataFrame]:
         '''Takes data with combined dataFrames and returns dataFrame
-        syncronized with main data
+            syncronized with main data
+            
+            Returns
+            ------
+            A dictionary of dataFrames
+            ```python
+                {
+                'customers' : cust_df,
+                'products' : product_df,
+                'inventory' : invent_df,
+                'suppliers' : supp_df,
+                'purchase_items' : purchase_items,
+                'sale_items' : sale_items,
+                'purchase' : purchase,
+                'sale' : sale
+                }
+                ```
+            ''' 
+        if test_data:
+            return self.assign_test_df(data)
+        else:
+            return self.assign_valid_df(data)
+
         
-        Returns
-        ------
-        A dictionary of dataFrames
-        ```python
-         {
-            'customers' : cust_df,
-            'products' : product_df,
-            'inventory' : invent_df,
-            'suppliers' : supp_df,
-            'purchase_items' : purchase_items,
-            'sale_items' : sale_items,
-            'purchase' : purchase,
-            'sale' : sale
-            }
-            ```
-        '''
+    def assign_valid_df(self, data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+        """Assign valid dataFrames to their respective keys.
+        Used for assinging dataframes for actual busisness."""
         product_df = data['products'][[
             'category', 'product_name', 'sale_price','purchase_price', 'product_id'
             ]]
@@ -527,44 +558,95 @@ class Company:
         cust_df.rename(columns={'individual_id':'customer_id'}, inplace=True)
         supp_df.rename(columns={'individual_id':'supplier_id'}, inplace=True)
 
-        if not test_data:
-            purchse_items = data['items'][
-                data['items']['type'] == 'Purchase'
-                ].drop(columns='type')
-            purchse_items.rename(columns={
-                "unit_price":"purchase_price", 
-                "transaction_id":"purchase_id"
-                }, inplace=True) 
-            sale_items = data['items'][
-                data['items']['type'] == 'Sale'
-                ].drop(columns='type')
-            sale_items.rename(columns={
-                "unit_price":"sale_price", 
-                "transaction_id":"sale_id"
-                }, inplace=True) 
+        purchse_items = data['items'][
+            data['items']['type'] == 'Purchase'
+            ].drop(columns='type')
+        purchse_items.rename(columns={
+            "unit_price":"purchase_price"
+            }, inplace=True) 
+        sale_items = data['items'][
+            data['items']['type'] == 'Sale'
+            ].drop(columns='type')
+        sale_items.rename(columns={
+            "unit_price":"sale_price"
+            }, inplace=True) 
 
-            purchase = data['transactions'][
-                data['transactions']['type'] == 'Purchase'
-                ].drop(columns='type')
-            purchase.rename(columns={'individual_id':'supplier_id'}, inplace=True)
-            sale = data['transactions'][
-                data['transactions']['type'] == 'Sale'
-                ].drop(columns='type')
-            sale.rename(columns={'individual_id':'customer_id'}, inplace=True)
+        purchase = data['transactions'][
+            data['transactions']['type'] == 'Purchase'
+            ].drop(columns='type')
+        purchase.rename(columns={'individual_id':'supplier_id'}, inplace=True)
+        sale = data['transactions'][
+            data['transactions']['type'] == 'Sale'
+            ].drop(columns='type')
+        sale.rename(columns={'individual_id':'customer_id'}, inplace=True)
 
-            return {
-                'customers' : cust_df,
-                'products' : product_df,
-                'inventory' : invent_df,
-                'suppliers' : supp_df,
-                'purchase_items' : purchse_items,
-                'sale_items' : sale_items,
-                'purchase' : purchase,
-                'sale' : sale
-            }
         return {
-                'customers' : cust_df,
-                'products' : product_df,
-                'inventory' : invent_df,
-                'suppliers' : supp_df
+                    'customers' : cust_df,
+                    'products' : product_df,
+                    'inventory' : invent_df,
+                    'suppliers' : supp_df,
+                    'purchase_items' : purchse_items,
+                    'sale_items' : sale_items,
+                    'purchase' : purchase,
+                    'sale' : sale
                 }
+    
+
+    def assign_test_df(self, data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+        """Used for assigning dataFrames for integration testing purpose. 
+        It filters out the rows with exception and returns only valid dataFrames."""
+        pro_except_less_data = data['products'][data["products"]["exception"].isnull()]
+        product_df = pro_except_less_data[[
+            'category', 'product_name', 'sale_price','purchase_price', 'product_id'
+            ]]
+        invent_df = pro_except_less_data[[
+            'max_capacity', 'reorder_level', 'quantity', 'product_id'
+        ]]
+
+        cust_except_less_data = data['stake_holders'][data["stake_holders"]["exception"].isnull()]
+        supp_except_less_data = data['stake_holders'][data["stake_holders"]["exception"].isnull()]
+        cust_df = cust_except_less_data[
+            cust_except_less_data['type']=='Customer'
+            ].drop(columns=["type", "exception"])
+        supp_df = supp_except_less_data[
+            supp_except_less_data['type']=='Supplier'
+            ].drop(columns=["type", "exception"])
+        cust_df.rename(columns={'individual_id':'customer_id'}, inplace=True)
+        supp_df.rename(columns={'individual_id':'supplier_id'}, inplace=True)
+
+        pur_item_except_less_data = data['items'][data["items"]["exception"].isnull()]
+        sale_item_except_less_data = data['items'][data["items"]["exception"].isnull()]
+        purchse_items = pur_item_except_less_data[
+            pur_item_except_less_data['type'] == 'Purchase'
+            ].drop(columns=["type", "exception"])
+        purchse_items.rename(columns={
+            "unit_price":"purchase_price"
+            }, inplace=True) 
+        sale_items = sale_item_except_less_data[
+            sale_item_except_less_data['type'] == 'Sale'
+            ].drop(columns=["type", "exception"])
+        sale_items.rename(columns={
+            "unit_price":"sale_price"
+            }, inplace=True) 
+
+        pur_except_less_data = data['transactions'][data["transactions"]["exception"].isnull()]
+        sale_except_less_data = data['transactions'][data["transactions"]["exception"].isnull()]
+        purchase = pur_except_less_data[
+            pur_except_less_data['type'] == 'Purchase'
+            ].drop(columns=["type", "exception"])
+        purchase.rename(columns={'individual_id':'supplier_id'}, inplace=True)
+        sale = sale_except_less_data[
+            sale_except_less_data['type'] == 'Sale'
+            ].drop(columns=["type", "exception"])
+        sale.rename(columns={'individual_id':'customer_id'}, inplace=True)
+
+        return {
+            'customers' : cust_df,
+            'products' : product_df,
+            'inventory' : invent_df,
+            'suppliers' : supp_df,
+            'purchase_items' : purchse_items,
+            'sale_items' : sale_items,
+            'purchase' : purchase,
+            'sale' : sale
+        }
