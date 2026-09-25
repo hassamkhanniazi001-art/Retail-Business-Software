@@ -1,14 +1,20 @@
-transaction_id, payment_method, input_date_time           , individual_id, type, exception
-PUR001        , Bank Transfer , 2026-07-28 09:42:00       , S001         , Purchase, PaymentError
-PUR002        , Cash          , 2026-07-30 14:18:00       , S002         , Purchase, InvalidId
-PUR003        , Bank Transfer , 2026-08-02 11:07:00       , S004         , Purchase, InvalidId
-PUR004        , Cash          , 2026-08-05 16:31:00       , S003         , Purchase,
-PUR005        , Bank Transfer , 2026-08-08 10:24:00       , S005         , Purchase,
-PUR006        , Cash          , 2026-08-11 13:53:00       , S001         , Purchase,
-PUR703        , Jazz cash     , 2026-08-31 17:27:50.241984, SUP001       , Purchase,
-SAL001        , Cash          , 2026-08-01 10:16:00       , C001         , Sale, InvalidId
-SAL002        , Card          , 2026-08-03 15:42:00       , C004         , Sale, InvalidId
-SAL003        , Cash          , 2026-08-04 12:27:00       , C002         , Sale, PaymentError
-SAL004        , Bank Transfer , 2026-08-06 17:05:00       , C007         , Sale,
-SAL005        , Card          , 2026-08-09 11:38:00       , C003         , Sale,
-SAL006        , Cash          , 2026-08-12 14:49:00       , C006         , Sale,
+transaction_id, payment_method, input_date_time           , individual_id, type    , exception
+PUR001        , Bank Transfer , 2026-07-28 09:42:00       , SUP001       , Purchase, PaymentError
+PUR002        , Cash          , 2026-07-30 14:18:00       , SUP002       , Purchase, InvalidId
+PUR003        , Bank Transfer , 2026-08-02 11:07:00       , SUP004       , Purchase, InvalidId
+SAL001        , Cash          , 2026-08-01 10:16:00       , CUS001       , Sale    , InvalidId
+SAL002        , Card          , 2026-08-03 15:42:00       , CUS004       , Sale    , InvalidId
+SAL003        , Cash          , 2026-08-04 12:27:00       , CUS002       , Sale    , PaymentError
+PUR001        , Bank Transfer , 2026-07-28 09:42:00       , SUP001       , Purchase, 
+PUR002        , Cash          , 2026-07-30 14:18:00       , SUP002       , Purchase, 
+PUR003        , Bank Transfer , 2026-08-02 11:07:00       , SUP004       , Purchase, 
+PUR004        , Cash          , 2026-08-05 16:31:00       , SUP003       , Purchase, 
+PUR005        , Bank Transfer , 2026-08-08 10:24:00       , SUP005       , Purchase, 
+PUR006        , Cash          , 2026-08-11 13:53:00       , SUP001       , Purchase, 
+PUR703        , Jazz cash     , 2026-08-31 17:27:50.241984, SUP001       , Purchase, 
+SAL001        , Cash          , 2026-08-01 10:16:00       , CUS001       , Sale    , 
+SAL002        , Card          , 2026-08-03 15:42:00       , CUS004       , Sale    , 
+SAL003        , Cash          , 2026-08-04 12:27:00       , CUS002       , Sale    , 
+SAL004        , Bank Transfer , 2026-08-06 17:05:00       , CUS007       , Sale    , 
+SAL005        , Card          , 2026-08-09 11:38:00       , CUS003       , Sale    , 
+SAL006        , Cash          , 2026-08-12 14:49:00       , CUS006       , Sale

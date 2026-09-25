@@ -1,11 +1,11 @@
-product_id,category,product_name,sale_price,purchase_price,max_capacity,reorder_level,quantity
-P001,Computer Accessories,Wireless Mouse,1850.0,1250.0,100,20,20
-P002,Computer Accessories,USB-C Charging Cable,950.0,560.0,150,30,35
-P003,Stationery,A4 Copy Paper 500 Sheets,1450.0,1120.0,80,15,18
-P004,Stationery,Ballpoint Pen Blue,70.0,42.0,300,60,80
-P005,Kitchen & Home,Stainless Steel Water Bottle,1850.0,1210.0,100,20,15
-P006,Office Supplies,LED Desk Lamp,3250.0,2240.0,120,25,12
-P007,Stationery,Notebook A5,320.0,190.0,100,20,60
-P008,Kitchen & Home,Bluetooth Speaker,4200.0,2950.0,60,12,10
-P009,Computer Accessories,Keyboard,2600.0,1810.0,75,15,25
-P903,Office,Ultra Headphones,2300.0,2000.0,25,5,10
+product_id, category            , product_name                , sale_price, purchase_price, max_capacity, reorder_level, quantity
+P001      , Computer Accessories, Wireless Mouse              ,     1850.0,         1250.0,          100,            20,       20
+P002      , Computer Accessories, USB-C Charging Cable        ,      950.0,          560.0,          150,            30,       35
+P003      , Stationery          , A4 Copy Paper 500 Sheets    ,     1450.0,         1120.0,           80,            15,       18
+P004      , Stationery          , Ballpoint Pen Blue          ,       70.0,           42.0,          300,            60,       80
+P005      , Kitchen & Home      , Stainless Steel Water Bottle,     1850.0,         1210.0,          100,            20,       15
+P006      , Office Supplies     , LED Desk Lamp               ,     3250.0,         2240.0,          120,            25,       12
+P007      , Stationery          , Notebook A5                 ,      320.0,          190.0,          100,            20,       60
+P008      , Kitchen & Home      , Bluetooth Speaker           ,     4200.0,         2950.0,           60,            12,       10
+P009      , Computer Accessories, Keyboard                    ,     2600.0,         1810.0,           75,            15,       25
+P903      , Office              , Ultra Headphones            ,     2300.0,         2000.0,           25,             5,       10
