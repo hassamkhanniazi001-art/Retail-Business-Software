@@ -11,10 +11,9 @@ def company():
 
 
 @pytest.fixture
-def all_data(company) -> dict[str, pd.DataFrame]:
+def exceptionfull_data(company) -> dict[str, pd.DataFrame]:
     raw = company.read_csv(test_data=True)
-    data = company.assign_df(raw, test_data=True)
-    return data
+    return raw
 
 
 def translate_exception(exception:str):
@@ -29,9 +28,9 @@ def test_company_creation(company):
     assert company is not None
 
 
-def test_customer_addition(company, all_data):
-    data = all_data
-    for row in data['customers'].itertuples():
+def test_customer_addition(company, exceptionfull_data):
+    cust_data = exceptionfull_data['stake_holders'][exceptionfull_data['stake_holders']['type']=="Customer"]
+    for row in cust_data.itertuples():
         if pd.notnull(row.exception):
             exception = translate_exception(row.exception)
             if exception != InvalidId:
@@ -61,9 +60,9 @@ def test_customer_addition(company, all_data):
             )
 
 
-def test_supplier_addition(company, all_data):
-        data = all_data
-        for row in data['suppliers'].itertuples():
+def test_supplier_addition(company, exceptionfull_data):
+        supp_data = exceptionfull_data['stake_holders'][exceptionfull_data['stake_holders']['type']=="Supplier"]
+        for row in supp_data.itertuples():
             if pd.notnull(row.exception) :
                 exception = translate_exception(row.exception)
                 if exception != InvalidId:
