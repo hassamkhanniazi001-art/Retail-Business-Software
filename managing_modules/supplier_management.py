@@ -79,7 +79,7 @@ class SupplierManager:
                 nums=''
                 for _ in range(3):
                     nums += str(random.randint(0, 9))
-                test_code = 'S'+nums
+                test_code = 'SUP'+nums
     
                 if test_code not in self.total_suppliers_df.index:
                     return test_code

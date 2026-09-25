@@ -12,21 +12,21 @@ class PurchaseManager:
     def __init__(self) -> None:
         self.total_purchase_df = pd.DataFrame(
             columns=['supplier_id', 'payment_method', 'input_date_time'],
-            index=pd.Index([], name='purchase_id')
+            index=pd.Index([], name='transaction_id')
         )
 
 
-    def validate_purchase(self, purchase_id=None, payment_method=None):
+    def validate_purchase(self, transaction_id=None, payment_method=None):
         """Validaates if sale is valid:
         1. Chack if payment_method is supported
-        2. Checks if purchase_id if given wether is present in data."""
+        2. Checks if transaction_id if given wether is present in data."""
         if payment_method is not None:
             if payment_method not in Standards.payment_methods:
                 raise PaymentError(f"Payment Method ({payment_method}) not supported by Standards written ({Standards.payment_methods})")
 
-        if purchase_id is not None:
-            if not self.check_id(purchase_id):
-                raise InvalidId(f"Invalid purchase Id ({purchase_id}).")
+        if transaction_id is not None:
+            if not self.check_id(transaction_id):
+                raise InvalidId(f"Invalid purchase Id ({transaction_id}).")
 
             
             
@@ -49,19 +49,19 @@ class PurchaseManager:
 
 
 
-    def update_purchase(self, purchase_id, supplier_id=None, payment_method=None,
+    def update_purchase(self, transaction_id, supplier_id=None, payment_method=None,
                         input_date_time:str|dt.datetime|None=None) -> None:
-        if not self.check_id(purchase_id):
-            raise InvalidId(f"Invalid Purcahse Id ({purchase_id}).")
+        if not self.check_id(transaction_id):
+            raise InvalidId(f"Invalid Purcahse Id ({transaction_id}).")
 
         if supplier_id is not None:
-            self.total_purchase_df.loc[purchase_id, 'supplier_id'] = supplier_id
+            self.total_purchase_df.loc[transaction_id, 'supplier_id'] = supplier_id
         if payment_method is not None:
-            self.total_purchase_df.loc[purchase_id, 'payment_method'] = payment_method
+            self.total_purchase_df.loc[transaction_id, 'payment_method'] = payment_method
         if input_date_time is not None:
             if isinstance(input_date_time, str):
                 input_date_time = cast(dt.datetime, dp.parse(input_date_time))        
-            self.total_purchase_df.loc[purchase_id, 'input_date_time'] = input_date_time
+            self.total_purchase_df.loc[transaction_id, 'input_date_time'] = input_date_time
 
 
 

@@ -13,7 +13,7 @@ class InventoryManager:
         )
 
 #TODO: have to confirm that during loading all the data types are the same as required 
-    def _validate_for_old(self, max_capacity=None, reorder_level=None, product_id=None, sale=True):
+    def _validate_for_old(self, max_capacity=None, reorder_level=None, product_id=None):
         """To check if a Product data is validate to update the data of an already existing product."""
         if product_id is not None:
             if product_id not in self.total_inventory_df.index:
@@ -53,7 +53,7 @@ class InventoryManager:
             self._validata_for_new(max_capacity=max_capacity, reorder_level=reorder_level, product_id=product_id)
             
         else:
-            self._validate_for_old(max_capacity=max_capacity, reorder_level=reorder_level, product_id=product_id, sale=sale)
+            self._validate_for_old(max_capacity=max_capacity, reorder_level=reorder_level, product_id=product_id)
     
 
     def new_products(self, quantity:int, max_capacity:int, reorder_level:int, product_id:str):

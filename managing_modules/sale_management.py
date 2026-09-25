@@ -12,7 +12,7 @@ class SaleManager:
     def __init__(self) -> None:
         self.total_sales_df = pd.DataFrame(
             columns=['customer_id', 'payment_method', 'input_date_time'],
-            index=pd.Index([], name='sale_id')
+            index=pd.Index([], name='transaction_id')
         )
 
      
@@ -33,31 +33,31 @@ class SaleManager:
 
 
 
-    def validate_sale(self, sale_id=None, payment_method=None):
+    def validate_sale(self, transaction_id=None, payment_method=None):
         """Validaates if sale is valid:
         1. Chack if payment_method is supported
-        2. Checks if sale_id if given wether is present in data."""
+        2. Checks if transaction_id if given wether is present in data."""
         if payment_method is not None:
             if payment_method not in Standards.payment_methods:
                 raise PaymentError(f"Payment Method ({payment_method}) not supported by Standards written ({Standards.payment_methods})")
 
-        if sale_id is not None:
-            if not self.check_id(sale_id):
-                raise InvalidId(f"Invalid Sale Id ({sale_id}).")
+        if transaction_id is not None:
+            if not self.check_id(transaction_id):
+                raise InvalidId(f"Invalid Sale Id ({transaction_id}).")
 
 
 
-    def update_sale(self, sale_id:str, customer_id=None, payment_method=None, input_date_time:str|dt.datetime|None=None)->None:
-        self.validate_sale(sale_id=sale_id, payment_method=payment_method)        
+    def update_sale(self, transaction_id:str, customer_id=None, payment_method=None, input_date_time:str|dt.datetime|None=None)->None:
+        self.validate_sale(transaction_id=transaction_id, payment_method=payment_method)        
 
         if customer_id is not None:
-            self.total_sales_df.loc[sale_id, 'customer_id'] = customer_id
+            self.total_sales_df.loc[transaction_id, 'customer_id'] = customer_id
         if payment_method is not None:
-            self.total_sales_df.loc[sale_id, 'payment_method'] = payment_method
+            self.total_sales_df.loc[transaction_id, 'payment_method'] = payment_method
         if input_date_time is not None:
             if isinstance(input_date_time, str):
                 input_date_time = cast(dt.datetime, dp.parse(input_date_time)) 
-            self.total_sales_df.loc[sale_id, 'input_date_time'] = input_date_time
+            self.total_sales_df.loc[transaction_id, 'input_date_time'] = input_date_time
 
     
     def check_id(self, identity) -> bool:
