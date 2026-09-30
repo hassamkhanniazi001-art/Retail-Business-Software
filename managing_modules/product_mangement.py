@@ -31,8 +31,8 @@ class ProductManager:
 
     def validate_product_price(self, product_id=None, sale_price=None, purchase_price=None): 
         """Works with 2 conditions:
-        1. give Product ID and any of Sale Price or Purchase Price and it will check the resulting price Logic.
-        2. if there is not Product ID then give both prices to be compared.
+        1. give Product ID and any of Sale Price or Purchase Price, and it will check the resulting price Logic.
+        2. if there is no Product ID then give both prices to be compared.
         """
         if product_id is not None:
             product_data = self.get_product_data(product_id)

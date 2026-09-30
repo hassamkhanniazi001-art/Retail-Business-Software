@@ -10,7 +10,7 @@ from managing_modules.purchase_management import PurchaseManager
 from managing_modules.purchase_items_management import PurchaseItemsManager 
 from managing_modules.sale_management import SaleManager
 from managing_modules.sale_items_management import SaleItemsManager
-from utils.helper import NewItemsinfo, OldItemsInfo, IndividualInfo
+from utils.helper import NewItemsInfo, OldItemsInfo, IndividualInfo
 
 
 class Company:
@@ -123,7 +123,7 @@ class Company:
             return None
 
 
-    def __purchases_new_product(self, transaction_id, items:list[NewItemsinfo]) -> dict[str, str]:
+    def _purchase_new_products(self, transaction_id, items:list[NewItemsInfo], payment_method:str) -> dict[str, str]:
         '''Add purchases and data in the company data and returns the ids with respect to name provided
         
         Note :
@@ -132,7 +132,7 @@ class Company:
         ----
         Returns a dictionary containing the product names as keys and the assigned ids as values'''
         for data in items:
-            self.purchase_manager.validate_purchase(payment_method=data['payment_method'])
+            self.purchase_manager.validate_purchase(payment_method=payment_method, transaction_id=transaction_id)
             self.purchase_items_manager.validate_purchase_items(
                 quantity=data['quantity'], purchase_price=data['purchase_price'] 
                 )
@@ -149,7 +149,7 @@ class Company:
                                 product_name=data['product_name'], category=data['category'],
                                 sale_price=data['sale_price'], purchase_price=data['purchase_price']
                                 )
-            self.inventory_manager.new_products(product_id=product_id, quantity=data['quantity'],  max_capacity=data['max_capacity'],
+            self.inventory_manager.add_product(product_id=product_id, quantity=data['quantity'],  max_capacity=data['max_capacity'],
                                                     reorder_level=data['reorder_level'])
             self.purchase_items_manager.add_purchases(
                                     transaction_id=transaction_id,  product_id=product_id, product_name=data['product_name'],
@@ -160,10 +160,10 @@ class Company:
 
         
             
-    def __purchase_old_product(self, transaction_id, items:list[dict[str, OldItemsInfo]]):
+    def _purchase_old_products(self, transaction_id: object, items: list[dict[str, OldItemsInfo]], payment_method: str) -> None:
         for item in items:
             product_id, product_info = next(iter(item.items()))
-            self.purchase_manager.validate_purchase(payment_method=product_info['payment_method'], transaction_id=transaction_id)
+            self.purchase_manager.validate_purchase(payment_method=payment_method, transaction_id=transaction_id)
             self.purchase_items_manager.validate_purchase_items(
                 quantity=product_info['quantity'], purchase_price=product_info['purchase_price'] 
                 )
@@ -175,23 +175,20 @@ class Company:
             
         for item in items:
             product_id, product_info = next(iter(item.items()))
-            data = self.__get_product_data([product_id])
-            data = cast(dict[str, NewItemsinfo], data)
-            data  = {
+            raw_data:dict[str, NewItemsInfo] = self.__get_product_data([product_id])
+            data : NewItemsInfo  = {
                 new_item_key : new_item_value
-                for dictionary in data.values()
+                for dictionary in raw_data.values()
                 for new_item_key, new_item_value in dictionary.items()
             }
-            data = cast(NewItemsinfo, data)
 
             self.purchase_items_manager.add_purchases(product_id=product_id, product_name=data['product_name'],
                                 purchase_price=product_info['purchase_price'], transaction_id=transaction_id,
                                 quantity=product_info['quantity'])
             self.product_manager.update_pro_data(product_id=product_id, new_cost=product_info['purchase_price'],
                                                  new_sale=product_info['sale_price'])
-            old_quantity = cast(int, data['quantity'])
-            new_quantity = product_info['quantity']+old_quantity
-            self.inventory_manager.update_data(product_id=product_id, new_quantity=new_quantity)
+            quantity:int =  product_info['quantity']
+            self.inventory_manager.update_data(product_id=product_id, pur_quantity=quantity)
 
 
 
@@ -232,7 +229,7 @@ class Company:
 
             if self.product_manager.check_id(product_id):
                 data = self.__get_product_data(list(items.keys()))
-                data = cast(dict[str, NewItemsinfo], data)
+                data = cast(dict[str, NewItemsInfo], data)
     
                 max_capacity:int = data[product_id]['max_capacity'] 
                 old_quantity:int = data[product_id]['quantity']
@@ -253,7 +250,7 @@ class Company:
 
 
     def make_purchase(self, supplier_id, input_date_time, payment_method, old_items:list[dict[str, OldItemsInfo]]=[], 
-                      new_items:list[NewItemsinfo]=[]) -> dict[str, str]|None:
+                      new_items:list[NewItemsInfo]=[]) -> dict[str, str]|None:
         if len(old_items) != 0:
             for item in old_items:
                 for product_id, info in item.items():
@@ -263,7 +260,7 @@ class Company:
                     self.inventory_manager.validate_for_inventory(
                         quantity=info['quantity'], product_id=product_id, is_new=False
                                                                   )
-                    self.purchase_manager.validate_purchase(payment_method=info['payment_method'])
+                    self.purchase_manager.validate_purchase(payment_method=payment_method)
                     self.purchase_items_manager.validate_purchase_items(
                         quantity=info['quantity'], purchase_price=info['purchase_price']
                     )
@@ -276,7 +273,7 @@ class Company:
                 self.inventory_manager.validate_for_inventory(
                     quantity=info['quantity'], is_new=True, max_capacity=info['max_capacity'], reorder_level=info['reorder_level']
                                                                 )
-                self.purchase_manager.validate_purchase(payment_method=info['payment_method'])
+                self.purchase_manager.validate_purchase(payment_method=payment_method)
                 self.purchase_items_manager.validate_purchase_items(
                     quantity=info['quantity'], purchase_price=info['purchase_price']
                 )
@@ -289,12 +286,12 @@ class Company:
                 input_date_time=input_date_time
                 )
             if len(old_items) != 0:
-                self.__purchase_old_product(
-                    transaction_id=transaction_id, items=old_items
+                self._purchase_old_products(
+                    transaction_id=transaction_id, items=old_items, payment_method=payment_method
                     )
             if len(new_items) != 0:
-                product_ids = self.__purchases_new_product(
-                    transaction_id=transaction_id, items=new_items
+                product_ids = self._purchase_new_products(
+                    transaction_id=transaction_id, items=new_items, payment_method=payment_method
                     )
                 return product_ids
 
@@ -372,18 +369,18 @@ class Company:
                             input_date_time=input_date_time
                                             )
         for key, data in total_data.items():
-            data = cast(NewItemsinfo, data)
+            data = cast(NewItemsInfo, data)
             self.sale_items_manager.add_sales(
                 product_id=key, sale_price=data['sale_price'], quantity=items[key],
                 transaction_id=sale_identity, product_name=data['product_name']
             )
             remaining_quantity = data['quantity'] - items[key]
-            self.inventory_manager.update_data(product_id=key, new_quantity=remaining_quantity)
+            self.inventory_manager.update_data(product_id=key, set_quantity=remaining_quantity)
         return sale_identity
         
 
 
-    def __get_product_data(self, products_ids:list[str]) -> dict[str, NewItemsinfo|None]:
+    def __get_product_data(self, products_ids:list[str]) -> dict[str, NewItemsInfo|None]:
         '''Takes a list of product_ids.
                                 -------
         Returns a dictionay containing product_ids as keys and the full data of the product from inventory and product manager as value.

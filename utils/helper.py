@@ -1,6 +1,6 @@
 from typing import TypedDict
 
-class NewItemsinfo(TypedDict):
+class NewItemsInfo(TypedDict):
     product_name :str
     category :str
     sale_price : float
@@ -8,14 +8,12 @@ class NewItemsinfo(TypedDict):
     quantity : int
     max_capacity : int
     reorder_level : int
-    payment_method : str
 
 
 class OldItemsInfo(TypedDict):
     quantity : int
     purchase_price : float
     sale_price : float
-    payment_method : str
 
 
 class IndividualInfo(TypedDict):

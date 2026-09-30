@@ -1,12 +1,9 @@
-from os import name
-
-
 class ApplicationError(Exception):
     pass
 
 
 class InvalidQuantity(ApplicationError):
-    """For Negaitve quantity."""
+    """For Negative quantity."""
     name = "InvalidQuantity"
     pass
 
@@ -49,4 +46,9 @@ class InvalidPrice(ApplicationError):
 class PaymentError(ApplicationError):
     """Raised when payment method entered is not in the written list of Payment menthods in Satandards"""
     name = "PaymentError"
+    pass
+
+class InvalidProcessing(Exception):
+    """Used for the developers level when there is logically any wrong input."""
+    name = "InvalidProcessing"
     pass
