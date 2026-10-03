@@ -214,7 +214,7 @@ class Company:
         
         Returns
         --------
-        * True : if quantity is not exceeding the set limit of max_capcaity
+        * True : if quantity is not exceeding the set limit of max_capacity
         
         * (new_quantity, max_capacity) : if quantity is exceeding the set limit of max_capacity 
         (new_quantity=original+given_quantity)
@@ -279,7 +279,7 @@ class Company:
                 )
 
         #  ========= COMMITING PART ============
-#TODO: have to make an axception layer for sale if demand is increasing from avaliable stock
+#TODO: have to make an exception layer for sale if demand is increasing from available stock
         if  (len(new_items)!=0) or (len(old_items) != 0):
             transaction_id = self.purchase_manager.add_purchase(
                 supplier_id=supplier_id, payment_method=payment_method,
@@ -294,9 +294,9 @@ class Company:
                     transaction_id=transaction_id, items=new_items, payment_method=payment_method
                     )
                 return product_ids
+        return None
 
-
-    def check_sale_possible(self, items:dict[str, int]) :
+    def check_sale_possible(self, items:dict[str, int]) -> dict[str, bool|None|int] :
         """Check if the sale is possible to make by checking wether we have enough quantity.
         
         Parameter: items
@@ -313,16 +313,15 @@ class Company:
         
         Returns 
         -------
-        It returns a dictionay containg the product_ids as keys and boolean, None values as values of 
+        It returns a dictionary containing the product_ids as keys and boolean, None values as values of
         dictionary 
 
         * True : means that there is enough quantity to support the sale for that particular product
-        * False : means that there is not enough quantity for that product
+        * int : means that there is not enough quantity for that product and is representing the available quantity
         * None : means that there is no product with given id"""
-        result:dict[str, bool|None] = {}
+        result:dict[str, bool|None|int] = {}
 
         for product_id, quantity in items.items():
-
             if self.inventory_manager.check_id(product_id):
                 product_data = self.inventory_manager.get_product_data(
                     product_id
@@ -330,7 +329,7 @@ class Company:
                 product_data = cast(dict, product_data)
                 available_stock :int = product_data["quantity"]
                 if quantity>available_stock:
-                    result[product_id] = False
+                    result[product_id] = available_stock
                 else:
                     result[product_id] = True
 

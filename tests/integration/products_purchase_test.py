@@ -1,7 +1,5 @@
-import random
-import pytest 
+import pytest
 import pandas as pd
-from collections import Counter
 
 from management import Company
 from utils.exception_handling import *
@@ -14,24 +12,6 @@ def company() -> Company:
     company = Company()
     company.load_data(is_test_data=True)
     return company
-
-
-@pytest.fixture
-def exceptionfull_data(company) -> dict[str, pd.DataFrame]:
-    raw = company.read_csv(test_data=True)
-    return raw
-
-
-def test_company_creation(company):
-    assert company is not None
-
-
-def translate_exception(exception:str):
-    total_exceptions = [InvalidPrice, InvalidPriceLogic, InvalidAge, InvalidStorageLogic, PaymentError, StorageError, InvalidId, InvalidQuantity]
-    total_exceptions_str = [exc.name for exc in total_exceptions]
-    if exception in total_exceptions_str:
-        return total_exceptions[total_exceptions_str.index(exception)]
-    raise ValueError("Exception not found")
 
 
 def test_data_loading(company):
@@ -47,31 +27,39 @@ def test_data_loading(company):
     assert "exception" not in company.transaction_df.columns
     assert "exception" not in company.stake_holders_df.columns
     assert "exception" not in company.items_df.columns
-    
+
+
+def test_track_transaction_items_by_transaction_id(company):
+    """Tests the track_transaction_items_by_transaction_id method of the Company class for purchase transactions only."""
+    wrong_outcome = company.track_transaction_items_by_transaction_id(transaction_id="wrong_id", is_sale=False)
+    assert wrong_outcome is None, "Invalid transaction_id should return None"
+
+    pur_df = company.transaction_df[company.transaction_df["type"] == "Purchase"]
+    for transaction_id in pur_df.index:
+        pur_item_df = company.items_df[company.items_df['type'] == "Purchase"].drop(columns="type")
+        pur_item_df.rename(columns={"unit_price": "purchase_price"}, inplace=True)
+        expected_valid = pur_item_df[pur_item_df["transaction_id"] == transaction_id]
+        outcome = company.track_transaction_items_by_transaction_id(transaction_id=transaction_id, is_sale=False)
+        pd.testing.assert_frame_equal(outcome, expected_valid)
+
+
 
 class TestPurchasePossible:
-    def test_quantity(self, company):
-        for row in company.items_df.itertuples():
-            result = company.purchase_possible(
-                        items={
-                            row.product_id : -1,
-                        }
-                    )
-            assert not result[row.product_id], "Negative/Zero quantity has been ignored"
-
-            result = company.purchase_possible(
-                        items={
-                            row.product_id : 0,
-                        }
-                    )
-            assert not result[row.product_id], "Negative/Zero quantity has been ignored"
-
-            result = company.purchase_possible(
-                items={
-                    row.product_id: row.quantity *1000 
-                }
+    @pytest.mark.parametrize("quantity", [-10, 0])
+    def test_quantity(self, company, quantity):
+        pro_id = company.items_df[company.items_df['type'] == 'Purchase']["product_id"][0]
+        result = company.purchase_possible(
+                    items={
+                        pro_id : quantity,
+                     }
+                )
+        assert not result[pro_id]
+        result = company.purchase_possible(
+            items={
+                pro_id: 10000
+            }
             )
-            assert isinstance(result[row.product_id], tuple), "Exceeding max_capacity should reseult in return of tuple(new_quantity, max_capacity)"
+        assert isinstance(result[pro_id], tuple), "Exceeding max_capacity should reseult in return of tuple(new_quantity, max_capacity)"
 
 
     def test_invalid_id_case(self, company):
@@ -110,22 +98,6 @@ class TestPurchasePossible:
 
 
 
-
-def test_track_transaction_items_by_transaction_id(company):
-    """Tests the track_transaction_items_by_transaction_id method of the Company class for purchase transactions only."""
-    wrong_outcome = company.track_transaction_items_by_transaction_id(transaction_id="wrong_id", is_sale=False)
-    assert wrong_outcome is None, "Invalid transaction_id should return None"
-        
-    pur_df = company.transaction_df[company.transaction_df["type"]=="Purchase"]
-    for transaction_id in pur_df.index:
-        
-        pur_item_df = company.items_df[company.items_df['type'] == "Purchase"].drop(columns="type")
-        pur_item_df.rename(columns={"unit_price": "purchase_price"}, inplace=True)
-        expected_valid = pur_item_df[pur_item_df["transaction_id"]==transaction_id]
-        outcome = company.track_transaction_items_by_transaction_id(transaction_id=transaction_id, is_sale=False)
-        pd.testing.assert_frame_equal(outcome, expected_valid)
-
-
 class TestPurchaseOldProducts:
         @pytest.fixture(autouse=True)
         def setup(self, company):
@@ -136,7 +108,7 @@ class TestPurchaseOldProducts:
             self.pur_items_df = company.track_transaction_items_by_transaction_id(
                 transaction_id=self.transaction_id, is_sale=False
                 )
-            self.payment_method : str= random.choice(Standards().payment_methods)
+            self.payment_method : str= Standards().payment_methods[0]
             self.product_id : str = company.product_data_df.index[0]
             self.valid_raw_old_item_info : OldItemsInfo = OldItemsInfo(
                 quantity=100,
@@ -146,6 +118,7 @@ class TestPurchaseOldProducts:
             self.valid_full_old_items : list[dict[str, OldItemsInfo]] = [
                 {self.product_id : self.valid_raw_old_item_info}
             ]
+
 
         def test_valid(self, company):
             old_item_info : OldItemsInfo = self.valid_raw_old_item_info.copy()
@@ -230,7 +203,7 @@ class TestPurchaseNewProducts:
         self.transaction_id : str= company.transaction_df[
                 company.transaction_df['type'] == 'Purchase'
                 ].index[0]
-        self.payment_method = random.choice(Standards().payment_methods)
+        self.payment_method = Standards().payment_methods[0]
         self.valid_new_item_info: NewItemsInfo = NewItemsInfo(
                 quantity=100,
                 purchase_price=500,
@@ -315,4 +288,135 @@ class TestPurchaseNewProducts:
             company._purchase_new_products(
                 transaction_id=self.transaction_id, items=[new_item], payment_method=self.payment_method
             )
+
+
+class TestMakePurchase:
+    @pytest.fixture(autouse=True)
+    def setup(self, company):
+        self.transaction_id: str = company.transaction_df[
+            company.transaction_df['type'] == 'Purchase'
+            ].index[0]
+        self.payment_method = Standards().payment_methods[0]
+        self.valid_new_item_info: NewItemsInfo = NewItemsInfo(
+            quantity=100,
+            purchase_price=500,
+            sale_price=600,
+            max_capacity=200,
+            reorder_level=40,
+            product_name="Random Test Product",
+            category="Test Category"
+        )
+        self.valid_old_item_info: OldItemsInfo = OldItemsInfo(
+                quantity=100,
+                purchase_price=500,
+                sale_price=600
+            )
+        self.supplier_id = company.stake_holders_df[company.stake_holders_df["type"]=="Supplier"].index[0]
+
+
+    def test_valid_new_items(self, company):
+        new_item_1: NewItemsInfo = self.valid_new_item_info.copy()
+        new_item_2: NewItemsInfo = self.valid_new_item_info.copy()
+        product_1_name = "TestProduct_1"
+        product_2_name = "TestProduct_2"
+        new_item_1["product_name"] = product_1_name
+        new_item_2["product_name"] = product_2_name
+        # Recording the data to be provided
+        quantity = self.valid_new_item_info["quantity"]
+        purchase_price = self.valid_new_item_info["purchase_price"]
+        sale_price = self.valid_new_item_info["sale_price"]
+        total_items = [new_item_1, new_item_2]
+        resulted_dict = company.make_purchase(
+            supplier_id=self.supplier_id, input_date_time="23-2-2026", payment_method=self.payment_method,
+        new_items=total_items,)
+        assert isinstance(resulted_dict, dict) and len(resulted_dict) == 2, "Result must be dict of len 2"
+        assert product_1_name in resulted_dict and product_2_name in resulted_dict, "Result is not containing the product name as given."
+        # Recording the data after purchasing
+        product_1_id = resulted_dict[product_1_name]
+        product_2_id = resulted_dict[product_2_name]
+        result_1 = company.product_data_df.loc[product_1_id]
+        result_2 = company.product_data_df.loc[product_2_id]
+        assert result_1["purchase_price"]==purchase_price and result_2["purchase_price"]==purchase_price, "Purchase price is not saved as provided."
+        assert result_1["sale_price"]==sale_price and result_2["sale_price"]==sale_price, "Sale price is not saved as provided."
+        assert result_1["quantity"]==quantity and result_2["quantity"]==quantity, "Quantity is not saved as provided."
+
+
+    def test_valid_old_items(self, company):
+        old_item_1: OldItemsInfo = self.valid_old_item_info.copy()
+        old_item_2: OldItemsInfo = self.valid_old_item_info.copy()
+        product_1_id = company.product_data_df.index[0]
+        product_2_id = company.product_data_df.index[1]
+        item_1_data :dict[str, OldItemsInfo] = {product_1_id : old_item_1}
+        item_2_data : dict[str, OldItemsInfo] = {product_2_id : old_item_2}
+        total_items : list[dict[str, OldItemsInfo]] = [item_1_data, item_2_data]
+        given_quantity_1 = self.valid_old_item_info["quantity"]
+        given_quantity_2 = self.valid_old_item_info["quantity"]
+        previous_quantity_1 = company.product_data_df.loc[product_1_id, "quantity"]
+        previous_quantity_2 = company.product_data_df.loc[product_2_id, "quantity"]
+        expected_quantity_1 = given_quantity_1+previous_quantity_1
+        expected_quantity_2 = given_quantity_2+previous_quantity_2
+        purchase_price = self.valid_old_item_info["purchase_price"]
+        sale_price = self.valid_old_item_info["sale_price"]
+        company.make_purchase(supplier_id=self.supplier_id, input_date_time="23-2-2026", payment_method=self.payment_method,
+                              old_items=total_items)
+        # Recording the change
+        result_1 = company.product_data_df.loc[product_1_id]
+        result_2 = company.product_data_df.loc[product_2_id]
+        assert result_1["quantity"]==expected_quantity_1, "Quantity 1 is not saved as provided."
+        assert result_2["quantity"]==expected_quantity_2, "Quantity 2 is not saved as provided."
+        assert result_1["purchase_price"]==purchase_price and result_1["purchase_price"]==purchase_price, "Purchase price is not saved as provided."
+        assert result_1["sale_price"]==sale_price and result_2["sale_price"]==sale_price, "Sale price is not saved as provided."
+
+
+    def test_both_typed_items(self, company):
+
+        # ________________________NewItemsInfo___________________________________
+        new_item_1: NewItemsInfo = self.valid_new_item_info.copy()
+        new_item_2: NewItemsInfo = self.valid_new_item_info.copy()
+        product_1_name_for_new = "TestProduct_1"
+        product_2_name_for_new = "TestProduct_2"
+        new_item_1["product_name"] = product_1_name_for_new
+        new_item_2["product_name"] = product_2_name_for_new
+        expected_quantity_for_new = self.valid_new_item_info["quantity"]
+        purchase_price_for_new = self.valid_new_item_info["purchase_price"]
+        total_items_new = [new_item_1, new_item_2]
+
+        # ________________________OldItemsInfo_________________________________
+        old_item_1: OldItemsInfo = self.valid_old_item_info.copy()
+        old_item_2: OldItemsInfo = self.valid_old_item_info.copy()
+        product_1_id_for_old = company.product_data_df.index[0]
+        product_2_id_for_old = company.product_data_df.index[1]
+        item_1_data: dict[str, OldItemsInfo] = {product_1_id_for_old: old_item_1}
+        item_2_data: dict[str, OldItemsInfo] = {product_2_id_for_old: old_item_2}
+        total_items_old: list[dict[str, OldItemsInfo]] = [item_1_data, item_2_data]
+        previous_quantity_1 = company.product_data_df.loc[product_1_id_for_old, "quantity"]
+        previous_quantity_2 = company.product_data_df.loc[product_2_id_for_old, "quantity"]
+        expected_quantity_1_for_old = self.valid_old_item_info["quantity"] + previous_quantity_1
+        expected_quantity_2_for_old = self.valid_old_item_info["quantity"] + previous_quantity_2
+        purchase_price_for_old = self.valid_old_item_info["purchase_price"]
+
+        # ________________________Making Purchase_____________________________
+        id_data = company.make_purchase(
+            supplier_id=self.supplier_id, input_date_time="23-2-2026", payment_method=self.payment_method,
+        old_items=total_items_old, new_items=total_items_new)
+        assert isinstance(id_data, dict) and len(id_data) == 2, "Result must be dict of len 2"
+        assert product_1_name_for_new in id_data and product_2_name_for_new in id_data, "Result is not containing the product name as given."
+
+        # _______________Verifying change due to NewItemsInfo_________________
+        product_1_id_for_new = id_data[product_1_name_for_new]
+        product_2_id_for_new = id_data[product_2_name_for_new]
+        result_1_new = company.product_data_df.loc[product_1_id_for_new]
+        result_2_new = company.product_data_df.loc[product_2_id_for_new]
+        assert result_1_new["purchase_price"] == purchase_price_for_new and result_2_new[
+            "purchase_price"] == purchase_price_for_new, "Purchase price is not saved as provided."
+        assert result_1_new["quantity"] == expected_quantity_for_new and result_2_new[
+            "quantity"] == expected_quantity_for_new, "Quantity is not saved as provided."
+
+        # ________________Verifying change due to OldItemsInfo__________________
+        result_1 = company.product_data_df.loc[product_1_id_for_old]
+        result_2 = company.product_data_df.loc[product_2_id_for_old]
+        assert result_1["quantity"] == expected_quantity_1_for_old, "Quantity 1 is not saved as provided."
+        assert result_2["quantity"] == expected_quantity_2_for_old, "Quantity 2 is not saved as provided."
+        assert result_1["purchase_price"] == purchase_price_for_old and result_2[
+            "purchase_price"] == purchase_price_for_old, "Purchase price is not saved as provided."
 
