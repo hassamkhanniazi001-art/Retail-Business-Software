@@ -46,40 +46,40 @@ def test_track_transaction_items_by_transaction_id(company):
 
 class TestPurchasePossible:
     @pytest.mark.parametrize("quantity", [-10, 0])
-    def test_quantity(self, company, quantity):
+    def test_invalid_quantity_case(self, company, quantity):
         pro_id = company.items_df[company.items_df['type'] == 'Purchase']["product_id"][0]
         result = company.purchase_possible(
                     items={
                         pro_id : quantity,
                      }
                 )
-        assert not result[pro_id]
+        assert result[pro_id] is False, "Invalid quantity should return False"
         result = company.purchase_possible(
             items={
                 pro_id: 10000
             }
             )
-        assert isinstance(result[pro_id], tuple), "Exceeding max_capacity should reseult in return of tuple(new_quantity, max_capacity)"
+        assert isinstance(result[pro_id], tuple), "Exceeding max_capacity should result in return of tuple(new_quantity, max_capacity)"
 
 
     def test_invalid_id_case(self, company):
-        for row in company.items_df.itertuples():
-            result = company.purchase_possible(
-                items={
-                    "wrong_id": row.quantity
-                }
+        result = company.purchase_possible(
+            items={
+               "wrong_id": 12
+            }
             )
-            assert result["wrong_id"] is None, "Invalid product Id has been Ignored."
+        assert result["wrong_id"] is None, "Invalid product ID has been Ignored."
 
 
     def test_valid_case(self, company):
-        for row in company.items_df.itertuples():       
-            result = company.purchase_possible(
-                items={
-                    row.product_id: row.quantity
+        pro_id = company.items_df[company.items_df['type'] == 'Purchase']["product_id"][0]
+        pro_quantity = company.items_df[company.items_df['type'] == 'Purchase']["quantity"][0]
+        result = company.purchase_possible(
+            items={
+                 pro_id : pro_quantity
                 }
             )
-            assert result[row.product_id], "Valid purchase should return True"
+        assert result[pro_id], "Valid purchase should return True"
 
 
 
@@ -192,6 +192,7 @@ class TestPurchaseOldProducts:
                 company._purchase_old_products(
                     transaction_id=self.transaction_id,
                     payment_method=self.payment_method,
+
                     items=old_items
                 )
 

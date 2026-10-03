@@ -296,7 +296,7 @@ class Company:
                 return product_ids
         return None
 
-    def check_sale_possible(self, items:dict[str, int]) -> dict[str, bool|None|int] :
+    def sale_possible(self, items:dict[str, int]) -> dict[str, bool|None|int] :
         """Check if the sale is possible to make by checking wether we have enough quantity.
         
         Parameter: items
@@ -317,8 +317,10 @@ class Company:
         dictionary 
 
         * True : means that there is enough quantity to support the sale for that particular product
+        * False : means that quantity entered is negative or zero
         * int : means that there is not enough quantity for that product and is representing the available quantity
-        * None : means that there is no product with given id"""
+        * None : means that there is no product with given id
+        """
         result:dict[str, bool|None|int] = {}
 
         for product_id, quantity in items.items():
@@ -330,12 +332,13 @@ class Company:
                 available_stock :int = product_data["quantity"]
                 if quantity>available_stock:
                     result[product_id] = available_stock
+                elif quantity<=0:
+                    result[product_id] = False
                 else:
                     result[product_id] = True
 
             else:
                 result[product_id] = None
-
         return result
 
 
@@ -390,7 +393,7 @@ class Company:
           ```python
         dictionay:dict[str, dict] = {
         'P000' : {
-        'product_name' : 'Coca Cola',
+        'product_name' : 'Coca-Cola',
         'purchase_price' : 100,
         'sale_price' : 150,
         'category' : 'Drink',

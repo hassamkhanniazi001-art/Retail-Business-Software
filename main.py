@@ -1,4 +1,4 @@
-from utils.helper import OldItemsInfo, NewItemsinfo, IndividualInfo
+from utils.helper import OldItemsInfo, NewItemsInfo, IndividualInfo
 from utils.input_helper import get_date_time, get_choice, get_positive_float, get_positive_int, get_string
 from management import Company
 from utils.exception_handling import ApplicationError
@@ -108,7 +108,7 @@ def make_purchase(company: Company) -> None:
         return
 
     old_items:list[dict[str, OldItemsInfo]] = []
-    new_items: list[NewItemsinfo] = []
+    new_items: list[NewItemsInfo] = []
 
     # Fetch old items if choice is 1 or 3
     if choice in ("1", "3"):
@@ -165,13 +165,11 @@ def purchase_old_items(company:Company, payment_method:str) -> tuple[
         quantity = get_positive_int("Quantity: ")
         purchase_price = get_positive_float("Cost per unit: ")
         sale_price = get_positive_float("Selling price per unit: ")
-        single_item[product_id] = {
-            "quantity": quantity,
-            "purchase_price": purchase_price,
-            "sale_price": sale_price,
-            'payment_method':payment_method
-        }
-
+        single_item[product_id] = OldItemsInfo(
+           quantity=quantity,
+            purchase_price=purchase_price,
+            sale_price=sale_price
+           )
         old_items.append(single_item)
         iteration+=1
 
@@ -181,19 +179,19 @@ def purchase_old_items(company:Company, payment_method:str) -> tuple[
         for key, data in item.items() 
         }
     possible = company.purchase_possible(id_quantity)
-    return (old_items, possible)
+    return old_items, possible
 
 
 
-def purchase_new_items(payment_method:str) -> list[NewItemsinfo]:
-    new_items:list[NewItemsinfo] = []
+def purchase_new_items(payment_method:str) -> list[NewItemsInfo]:
+    new_items:list[NewItemsInfo] = []
     iteration = 0
 
     while True:
         if iteration>0:
             choice = input(
                 "\nPress Enter if you don't want to purchase more"
-                " or anyother key if you want so: ")
+                " or any other key if you want so: ")
 
             if not choice:
                 break
@@ -207,15 +205,14 @@ def purchase_new_items(payment_method:str) -> list[NewItemsinfo]:
         max_capacity = get_positive_int("Maximum quantity level for inventory: ")
         reorder_level = get_positive_int("Reorder level for inventory: ")
         
-        new_item:NewItemsinfo = {
+        new_item:NewItemsInfo = {
             "product_name" : product_name,
             "category" : category, 
             "sale_price" : sale_price,
             "purchase_price":purchase_price,
             "quantity" : quantity,
             "max_capacity" : max_capacity,
-            "reorder_level" : reorder_level,
-            'payment_method': payment_method
+            "reorder_level" : reorder_level
                 }
 
         new_items.append(new_item) 
@@ -233,7 +230,7 @@ def make_sale(company: Company) -> None:
     payment_method = get_string("Payment method: ")
     
     items: list[dict[str, int]] = [] # A list that will prevent 
-                            # data overwiriting in case of product_ids repitetion
+                            # data overwriting in case of product_ids repetition
     final_items:dict[str, int] = {}  # Final dictionary that will be passed to the company for sale processing
 
     while True:
@@ -253,14 +250,14 @@ def make_sale(company: Company) -> None:
         print("No products were entered.")
         return
 
-    final_items = {
+    final_items.update({
         key: quantity
         for item in items
         for key, quantity in item.items()
-    }
+    })
 
     # Company should perform the final validation itself.
-    possible = company.check_sale_possible(final_items)
+    possible = company.sale_possible(final_items)
 
     invalid_items = [
         product_id
