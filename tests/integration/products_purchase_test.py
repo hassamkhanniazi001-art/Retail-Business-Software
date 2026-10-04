@@ -421,3 +421,16 @@ class TestMakePurchase:
         assert result_1["purchase_price"] == purchase_price_for_old and result_2[
             "purchase_price"] == purchase_price_for_old, "Purchase price is not saved as provided."
 
+#TODO: have to make a helper method to remove the duplications in different methods of test classes
+
+#TODO: A better way of parameterizing
+# @pytest.mark.parametrize(
+#     "max_capacity,reorder_level,should_raise",[
+#         (0, 40, InvalidStorageLogic),           # Zero capacity
+#         (200, -10, InvalidStorageLogic),        # Negative reorder
+#         (20, 30, InvalidStorageLogic),          # Reorder > capacity
+#         (200, 40, None),                        # Valid case
+#     ])
+
+#TODO: have to make the constants capital case like "FIRST_QUANTITY = 10"
+

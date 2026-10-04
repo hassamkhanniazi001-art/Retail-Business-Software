@@ -107,13 +107,13 @@ class Company:
         '''Adds a new Customer in the dataFrame 
         
         Returns the customer_id or supplier_id for the person depending upon the status'''
-        if status.capitalize() == 'Supplier':
+        if status.capitalize() == 'Customer':
             self.customer_manager.validate_for_customer(age=data['age'])
 
             identity = self.supplier_manager.add_suppliers(data=data)
             return identity
 
-        elif status.capitalize() == 'Customer':
+        elif status.capitalize() == 'Supplier':
             self.supplier_manager.validate_for_supplier(age=data['age'])
 
             identity = self.customer_manager.add_new_customer(data=data)
