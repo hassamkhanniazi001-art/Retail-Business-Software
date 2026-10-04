@@ -104,19 +104,15 @@ class Company:
 
 
     def add_stakeholders(self, status, data:IndividualInfo) -> str|None:
-        '''Adds a new Customer in the dataFrame 
+        """Adds a new Customer in the dataFrame
         
-        Returns the customer_id or supplier_id for the person depending upon the status'''
+        Returns the customer_id or supplier_id for the person depending upon the status"""
         if status.capitalize() == 'Customer':
-            self.customer_manager.validate_for_customer(age=data['age'])
-
-            identity = self.supplier_manager.add_suppliers(data=data)
+            identity = self.customer_manager.add_new_customer(data=data)
             return identity
 
         elif status.capitalize() == 'Supplier':
-            self.supplier_manager.validate_for_supplier(age=data['age'])
-
-            identity = self.customer_manager.add_new_customer(data=data)
+            identity = self.supplier_manager.add_new_suppliers(data=data)
             return identity
 
         else:
@@ -473,12 +469,12 @@ class Company:
 #TODO: have to make a column property of each manager so to make another exception layer
 #TODO: change Id prefixes for class managers as AI suggested
     def read_csv(self, test_data=False) -> dict[str, pd.DataFrame]:
-        '''Read all csv files and return the raw data in a dict 
+        """Read all csv files and return the raw data in a dict
         containing 4 raw dataFrames with following key:
-        
+
         Keys
         ---
-        stake_holders, items, transactions, products'''
+        stake_holders, items, transactions, products"""
         if not test_data:
             list_paths_names = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
         else:
@@ -513,9 +509,9 @@ class Company:
 
     
     def assign_df(self, data:dict[str, pd.DataFrame], test_data=False) -> dict[str, pd.DataFrame]:
-        '''Takes data with combined dataFrames and returns dataFrame
+        """Takes data with combined dataFrames and returns dataFrame
             syncronized with main data
-            
+
             Returns
             ------
             A dictionary of dataFrames
@@ -531,7 +527,7 @@ class Company:
                 'sale' : sale
                 }
                 ```
-            ''' 
+            """
         if test_data:
             return self.assign_test_df(data)
         else:
@@ -540,7 +536,7 @@ class Company:
         
     def assign_valid_df(self, data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         """Assign valid dataFrames to their respective keys.
-        Used for assinging dataframes for actual busisness."""
+        Used for assigning dataframes for actual business."""
         product_df = data['products'][[
             'category', 'product_name', 'sale_price','purchase_price', 'product_id'
             ]]
