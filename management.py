@@ -120,17 +120,17 @@ class Company:
 
 
     def _purchase_new_products(self, transaction_id, items:list[NewItemsInfo], payment_method:str) -> dict[str, str]:
-        '''Add purchases and data in the company data and returns the ids with respect to name provided
-        
+        """Add purchases and data in the company data and returns the ids with respect to name provided
+
         Note :
         -----
            Product names must be unique
         ----
-        Returns a dictionary containing the product names as keys and the assigned ids as values'''
+        Returns a dictionary containing the product names as keys and the assigned ids as values"""
         for data in items:
             self.purchase_manager.validate_purchase(payment_method=payment_method, transaction_id=transaction_id)
-            self.purchase_items_manager.validate_purchase_items(
-                quantity=data['quantity'], purchase_price=data['purchase_price'] 
+            self.purchase_items_manager.validate_items(
+                quantity=data['quantity'], price=data['purchase_price'], is_new=True
                 )
             self.product_manager.validate_product(
                 sale_price=data['sale_price'], purchase_price=data['purchase_price']
@@ -147,7 +147,7 @@ class Company:
                                 )
             self.inventory_manager.add_product(product_id=product_id, quantity=data['quantity'],  max_capacity=data['max_capacity'],
                                                     reorder_level=data['reorder_level'])
-            self.purchase_items_manager.add_purchases(
+            self.purchase_items_manager.add_purchase_item(
                                     transaction_id=transaction_id,  product_id=product_id, product_name=data['product_name'],
                                     purchase_price=data['purchase_price'], quantity=data['quantity']
                                         )
@@ -156,12 +156,12 @@ class Company:
 
         
             
-    def _purchase_old_products(self, transaction_id: object, items: list[dict[str, OldItemsInfo]], payment_method: str) -> None:
+    def _purchase_old_products(self, transaction_id: str, items: list[dict[str, OldItemsInfo]], payment_method: str) -> None:
         for item in items:
             product_id, product_info = next(iter(item.items()))
             self.purchase_manager.validate_purchase(payment_method=payment_method, transaction_id=transaction_id)
-            self.purchase_items_manager.validate_purchase_items(
-                quantity=product_info['quantity'], purchase_price=product_info['purchase_price'] 
+            self.purchase_items_manager.validate_items(
+                quantity=product_info['quantity'], price=product_info['purchase_price'], is_new=True
                 )
             self.product_manager.validate_product(
                 sale_price=product_info['sale_price'], purchase_price=product_info['purchase_price'], product_id=product_id
@@ -178,7 +178,7 @@ class Company:
                 for new_item_key, new_item_value in dictionary.items()
             }
 
-            self.purchase_items_manager.add_purchases(product_id=product_id, product_name=data['product_name'],
+            self.purchase_items_manager.add_purchase_item(product_id=product_id, product_name=data['product_name'],
                                 purchase_price=product_info['purchase_price'], transaction_id=transaction_id,
                                 quantity=product_info['quantity'])
             self.product_manager.update_pro_data(product_id=product_id, new_cost=product_info['purchase_price'],
@@ -194,30 +194,31 @@ class Company:
         Parameters
         ----------
         * is_sale : bool = if set True then company will find for sale_items if set False company will find for purchase_items.
+        * transaction_id : str = transaction id refers to the transaction id on the basis of which seraching will be made
         """
         if is_sale:
-            record = self.sale_items_manager.track_sale_item_by_sale_id(transaction_id)
+            record = self.sale_items_manager.track_items_by_transaction_id(transaction_id)
         else:
-            record = self.purchase_items_manager.track_purchase_item_by_purchase_id(transaction_id)
+            record = self.purchase_items_manager.track_items_by_transaction_id(transaction_id)
 
         return record
 
     
     def purchase_possible(self, items:dict[str, int]) -> dict[str, bool|None|tuple[int, int]]:
-        '''Checks wether the purchase is possible by passing following conditions:
-        * Wether there is any product with given product_id
-        * Wether the new purchase exceeds the max_capacity level for any product.
-        
+        """Checks whether the purchase is possible by passing following conditions:
+        * Whether there is any product with given product_id
+        * Whether the new purchase exceeds the max_capacity level for any product.
+
         Returns
         --------
         * True : if quantity is not exceeding the set limit of max_capacity
-        
-        * (new_quantity, max_capacity) : if quantity is exceeding the set limit of max_capacity 
+
+        * (new_quantity, max_capacity) : if quantity is exceeding the set limit of max_capacity
         (new_quantity=original+given_quantity)
-        
+
         * False : if quantity is negative or zero.
 
-        * None : if product_id is not present in the data'''
+        * None : if product_id is not present in the data"""
 
         result: dict[str, bool|None|tuple[int, int]] = {}
 
@@ -257,8 +258,8 @@ class Company:
                         quantity=info['quantity'], product_id=product_id, is_new=False
                                                                   )
                     self.purchase_manager.validate_purchase(payment_method=payment_method)
-                    self.purchase_items_manager.validate_purchase_items(
-                        quantity=info['quantity'], purchase_price=info['purchase_price']
+                    self.purchase_items_manager.validate_items(
+                        quantity=info['quantity'], price=info['purchase_price'], is_new=True
                     )
 
         if len(new_items) != 0:
@@ -270,8 +271,8 @@ class Company:
                     quantity=info['quantity'], is_new=True, max_capacity=info['max_capacity'], reorder_level=info['reorder_level']
                                                                 )
                 self.purchase_manager.validate_purchase(payment_method=payment_method)
-                self.purchase_items_manager.validate_purchase_items(
-                    quantity=info['quantity'], purchase_price=info['purchase_price']
+                self.purchase_items_manager.validate_items(
+                    quantity=info['quantity'], price=info['purchase_price'], is_new=True
                 )
 
         #  ========= COMMITING PART ============
@@ -292,8 +293,9 @@ class Company:
                 return product_ids
         return None
 
+
     def sale_possible(self, items:dict[str, int]) -> dict[str, bool|None|int] :
-        """Check if the sale is possible to make by checking wether we have enough quantity.
+        """Check if the sale is possible to make by checking whether we have enough quantity.
         
         Parameter: items
         -----------------
@@ -340,8 +342,8 @@ class Company:
 
 
     def make_sale(self, customer_id, payment_method, input_date_time, items:dict[str, int]):
-        '''Makes sales from the given data 
-        
+        """Makes sales from the given data
+
         Parameter: items
         -----------------
         items should be a list of dictionaries containing product_ids as keys and quantity for respective id as value
@@ -351,12 +353,12 @@ class Company:
            'P000' : 2,
            'P001' : 5,
            'P008' : 3
-           } 
-           ``` 
-        '''
+           }
+           ```
+        """
         self.sale_manager.validate_sale(payment_method=payment_method)
         for key, quantity in items.items():
-            self.sale_items_manager.validate_sale_items(quantity=quantity)
+            self.sale_items_manager.validate_items(is_new=True, quantity=quantity)
             self.product_manager.validate_product(product_id=key)
             self.inventory_manager.validate_for_inventory(quantity=quantity, product_id=key, is_new=False)
 
@@ -368,7 +370,7 @@ class Company:
                                             )
         for key, data in total_data.items():
             data = cast(NewItemsInfo, data)
-            self.sale_items_manager.add_sales(
+            self.sale_items_manager.add_sale_item(
                 product_id=key, sale_price=data['sale_price'], quantity=items[key],
                 transaction_id=sale_identity, product_name=data['product_name']
             )
@@ -379,15 +381,15 @@ class Company:
 
 
     def __get_product_data(self, products_ids:list[str]) -> dict[str, NewItemsInfo|None]:
-        '''Takes a list of product_ids.
+        """Takes a list of product_ids.
                                 -------
-        Returns a dictionay containing product_ids as keys and the full data of the product from inventory and product manager as value.
-        
+        Returns a dictionary containing product_ids as keys and the full data of the product from inventory and product manager as value.
+
         Returns
         ------
-        It returns a dictionay as examplified below:
+        It returns a dictionary as exemplified below:
           ```python
-        dictionay:dict[str, dict] = {
+        dictionary:dict[str, dict] = {
         'P000' : {
         'product_name' : 'Coca-Cola',
         'purchase_price' : 100,
@@ -398,10 +400,10 @@ class Company:
         'max_capcity' : 50
         }}
         ```
-        
+
         Note
-        length of returned dictionay is equal to length of the product_ids list provided 
-        '''
+        length of returned dictionay is equal to length of the product_ids list provided
+        """
         d = {}
 
         for product_id in products_ids:
@@ -414,7 +416,7 @@ class Company:
                 d[product_id] = a
         return d
 
-#TODO: have to divide the company class 
+
     def save_data(self, test_data=False) -> None:
         if not test_data:
             list_paths = ['data/items.csv', 'data/products.csv', 'data/stake_holders.csv', 'data/transactions.csv']
@@ -441,7 +443,6 @@ class Company:
 
         self.product_data_df.columns = self.product_data_df.columns.str.strip()
         self.product_data_df.to_csv("data/products.csv", index=True)
-# TODO: have to make a structural base class for couple managers to ne inherited 
 
 
     def load_data(self, is_test_data=False) -> None:
@@ -467,7 +468,6 @@ class Company:
 
 
 #TODO: have to make a column property of each manager so to make another exception layer
-#TODO: change Id prefixes for class managers as AI suggested
     def read_csv(self, test_data=False) -> dict[str, pd.DataFrame]:
         """Read all csv files and return the raw data in a dict
         containing 4 raw dataFrames with following key:
@@ -553,10 +553,10 @@ class Company:
         cust_df.rename(columns={'individual_id':'customer_id'}, inplace=True)
         supp_df.rename(columns={'individual_id':'supplier_id'}, inplace=True)
 
-        purchse_items = data['items'][
+        purchase_items = data['items'][
             data['items']['type'] == 'Purchase'
             ].drop(columns='type')
-        purchse_items.rename(columns={
+        purchase_items.rename(columns={
             "unit_price":"purchase_price"
             }, inplace=True) 
         sale_items = data['items'][
@@ -580,7 +580,7 @@ class Company:
                     'products' : product_df,
                     'inventory' : invent_df,
                     'suppliers' : supp_df,
-                    'purchase_items' : purchse_items,
+                    'purchase_items' : purchase_items,
                     'sale_items' : sale_items,
                     'purchase' : purchase,
                     'sale' : sale

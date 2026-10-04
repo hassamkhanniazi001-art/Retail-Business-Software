@@ -10,7 +10,7 @@ class PrimaryLevelStakeHolder(PrimaryModule):
         super().__init__(df)
 
 
-    def _validate_for_individual(self, age=None, ind_id=None):
+    def validate_for_individual(self, age=None, ind_id=None):
         if ind_id is not None:
             if not self.check_id(ind_id):
                 raise InvalidId(f"Invalid Supplier ID ({ind_id})")
@@ -23,7 +23,7 @@ class PrimaryLevelStakeHolder(PrimaryModule):
 
     def _update_ind_data(self, ind_id, data:IndividualInfo):
         """Updates the data of customers and suppliers."""
-        self._validate_for_individual(ind_id=ind_id, age=data['age'])
+        self.validate_for_individual(ind_id=ind_id, age=data['age'])
 
         if data["name"] is not None:
             self.df.loc[ind_id, 'name'] = data["name"]
