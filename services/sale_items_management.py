@@ -1,6 +1,6 @@
 import pandas as pd
 
-from basic_modules.items import  Item
+from core.items import  Item
 
 class SaleItemsManager(Item):
     ID_PREFIX = "SI"

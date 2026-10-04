@@ -1,7 +1,7 @@
 import pandas as pd
 
 from utils.helper import IndividualInfo
-from basic_modules.stake_holders import PrimaryLevelStakeHolder
+from core.stake_holders import PrimaryLevelStakeHolder
 
 
 class CustomerManager(PrimaryLevelStakeHolder):
@@ -16,7 +16,7 @@ class CustomerManager(PrimaryLevelStakeHolder):
 
     def add_new_customer(self, data:IndividualInfo):
         """Adds a new Customer in the data and returns the id for that Customer"""
-        self._validate_for_individual(age=data['age'])
+        self.validate_for_individual(age=data['age'])
 
         customer_id = self._generate_id(self.ID_PREFIX)
         self.df.loc[customer_id] = {

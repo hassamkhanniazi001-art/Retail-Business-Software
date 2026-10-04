@@ -1,6 +1,6 @@
 import pandas as pd
 
-from basic_modules.stake_holders import PrimaryLevelStakeHolder
+from core.stake_holders import PrimaryLevelStakeHolder
 from utils.helper import IndividualInfo
 
 
@@ -15,7 +15,7 @@ class SupplierManager(PrimaryLevelStakeHolder):
 
 
     def add_new_suppliers(self, data:IndividualInfo) -> str:
-        self._validate_for_individual(age=data["age"])
+        self.validate_for_individual(age=data["age"])
         
         supplier_id = self._generate_id(self.ID_PREFIX)
         self.df.loc[supplier_id] = {

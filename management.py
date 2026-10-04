@@ -2,14 +2,14 @@ from typing import cast
 from pathlib import Path
 import pandas as pd
 
-from managing_modules.cust_mangement import CustomerManager
-from managing_modules.product_mangement import ProductManager
-from managing_modules.supplier_management import SupplierManager
-from managing_modules.inventory_management import InventoryManager
-from managing_modules.purchase_management import PurchaseManager
-from managing_modules.purchase_items_management import PurchaseItemsManager 
-from managing_modules.sale_management import SaleManager
-from managing_modules.sale_items_management import SaleItemsManager
+from services.cust_mangement import CustomerManager
+from services.product_mangement import ProductManager
+from services.supplier_management import SupplierManager
+from services.inventory_management import InventoryManager
+from services.purchase_management import PurchaseManager
+from services.purchase_items_management import PurchaseItemsManager
+from services.sale_management import SaleManager
+from services.sale_items_management import SaleItemsManager
 from utils.helper import NewItemsInfo, OldItemsInfo, IndividualInfo
 
 

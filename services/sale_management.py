@@ -3,7 +3,7 @@ import pandas as pd
 import dateparser as dp
 from typing import cast
 
-from basic_modules.transaction import Transaction
+from core.transaction import Transaction
 
 class SaleManager(Transaction):
     def __init__(self) -> None:

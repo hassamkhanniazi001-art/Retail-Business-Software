@@ -3,7 +3,7 @@ import datetime as dt
 import dateparser as dp
 from typing import cast
 
-from basic_modules.transaction import Transaction
+from core.transaction import Transaction
 
 class PurchaseManager(Transaction):
     ID_PREFIX = "PUR"
