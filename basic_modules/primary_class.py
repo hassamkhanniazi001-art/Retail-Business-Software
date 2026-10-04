@@ -6,7 +6,7 @@ class PrimaryModule:
         self.df : pd.DataFrame = df
 
     @property
-    def _total_ids(self):
+    def total_ids(self):
         return self.df.index.tolist()
 
 

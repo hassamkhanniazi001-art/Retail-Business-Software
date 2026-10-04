@@ -128,7 +128,7 @@ class Company:
         ----
         Returns a dictionary containing the product names as keys and the assigned ids as values"""
         for data in items:
-            self.purchase_manager.validate_purchase(payment_method=payment_method, transaction_id=transaction_id)
+            self.purchase_manager.validate_transaction(payment_method=payment_method, transaction_id=transaction_id)
             self.purchase_items_manager.validate_items(
                 quantity=data['quantity'], price=data['purchase_price'], is_new=True
                 )
@@ -159,7 +159,7 @@ class Company:
     def _purchase_old_products(self, transaction_id: str, items: list[dict[str, OldItemsInfo]], payment_method: str) -> None:
         for item in items:
             product_id, product_info = next(iter(item.items()))
-            self.purchase_manager.validate_purchase(payment_method=payment_method, transaction_id=transaction_id)
+            self.purchase_manager.validate_transaction(payment_method=payment_method, transaction_id=transaction_id)
             self.purchase_items_manager.validate_items(
                 quantity=product_info['quantity'], price=product_info['purchase_price'], is_new=True
                 )
@@ -257,7 +257,7 @@ class Company:
                     self.inventory_manager.validate_for_inventory(
                         quantity=info['quantity'], product_id=product_id, is_new=False
                                                                   )
-                    self.purchase_manager.validate_purchase(payment_method=payment_method)
+                    self.purchase_manager.validate_transaction(payment_method=payment_method)
                     self.purchase_items_manager.validate_items(
                         quantity=info['quantity'], price=info['purchase_price'], is_new=True
                     )
@@ -270,13 +270,12 @@ class Company:
                 self.inventory_manager.validate_for_inventory(
                     quantity=info['quantity'], is_new=True, max_capacity=info['max_capacity'], reorder_level=info['reorder_level']
                                                                 )
-                self.purchase_manager.validate_purchase(payment_method=payment_method)
+                self.purchase_manager.validate_transaction(payment_method=payment_method)
                 self.purchase_items_manager.validate_items(
                     quantity=info['quantity'], price=info['purchase_price'], is_new=True
                 )
 
         #  ========= COMMITING PART ============
-#TODO: have to make an exception layer for sale if demand is increasing from available stock
         if  (len(new_items)!=0) or (len(old_items) != 0):
             transaction_id = self.purchase_manager.add_purchase(
                 supplier_id=supplier_id, payment_method=payment_method,
@@ -356,7 +355,7 @@ class Company:
            }
            ```
         """
-        self.sale_manager.validate_sale(payment_method=payment_method)
+        self.sale_manager.validate_transaction(payment_method=payment_method)
         for key, quantity in items.items():
             self.sale_items_manager.validate_items(is_new=True, quantity=quantity)
             self.product_manager.validate_product(product_id=key)
