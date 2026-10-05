@@ -45,8 +45,8 @@ class Company:
 
     @property
     def product_data_df(self):
-        product_df = self.product_manager.get_total_data().copy()
-        invent_df = self.inventory_manager.get_total_data().copy()
+        product_df = self.product_manager.get_total_data()
+        invent_df = self.inventory_manager.get_total_data()
         df = pd.merge(
             product_df, invent_df,
             left_index=True,
@@ -57,8 +57,8 @@ class Company:
 
     @property
     def items_df(self):
-        purchase_items = self.purchase_items_manager.get_total_data().copy()
-        sale_items = self.sale_items_manager.get_total_data().copy()
+        purchase_items = self.purchase_items_manager.get_total_data()
+        sale_items = self.sale_items_manager.get_total_data()
 
         purchase_items['type'] = 'Purchase'
         sale_items['type'] = 'Sale'
@@ -136,7 +136,7 @@ class Company:
                 sale_price=data['sale_price'], purchase_price=data['purchase_price']
                 )
             self.inventory_manager.validate_for_inventory(
-                max_capacity=data['max_capacity'], quantity=data['quantity'], reorder_level=data['reorder_level'], is_new=True
+                max_capacity=data['max_capacity'], quantity=data['quantity'], reorder_level=data['reorder_level']
                                                           )
         total_pro_ids = {}
         for data in items:
@@ -166,18 +166,19 @@ class Company:
             self.product_manager.validate_product(
                 sale_price=product_info['sale_price'], purchase_price=product_info['purchase_price'], product_id=product_id
                 )
-            self.inventory_manager.validate_for_inventory(quantity=product_info['quantity'], is_new=False)
+            self.inventory_manager.validate_for_inventory(quantity=product_info['quantity'])
             # COMMITING PART
             
         for item in items:
             product_id, product_info = next(iter(item.items()))
-            raw_data:dict[str, NewItemsInfo] = self.__get_product_data([product_id])
-            data : NewItemsInfo  = {
+            raw_data = self.__get_product_data([product_id])
+            raw = cast(dict[str, NewItemsInfo], raw_data)
+            raw_items = {
                 new_item_key : new_item_value
-                for dictionary in raw_data.values()
+                for dictionary in raw.values()
                 for new_item_key, new_item_value in dictionary.items()
             }
-
+            data = cast(NewItemsInfo, cast(object, raw_items))
             self.purchase_items_manager.add_purchase_item(product_id=product_id, product_name=data['product_name'],
                                 purchase_price=product_info['purchase_price'], transaction_id=transaction_id,
                                 quantity=product_info['quantity'])
@@ -194,7 +195,7 @@ class Company:
         Parameters
         ----------
         * is_sale : bool = if set True then company will find for sale_items if set False company will find for purchase_items.
-        * transaction_id : str = transaction id refers to the transaction id on the basis of which seraching will be made
+        * transaction_id : str = transaction id refers to the transaction id on the basis of which searching will be made
         """
         if is_sale:
             record = self.sale_items_manager.track_items_by_transaction_id(transaction_id)
@@ -246,29 +247,29 @@ class Company:
         return result
 
 
-    def make_purchase(self, supplier_id, input_date_time, payment_method, old_items:list[dict[str, OldItemsInfo]]=[], 
-                      new_items:list[NewItemsInfo]=[]) -> dict[str, str]|None:
-        if len(old_items) != 0:
+    def make_purchase(self, supplier_id, input_date_time, payment_method, old_items:list[dict[str, OldItemsInfo]]|None=None,
+                      new_items:list[NewItemsInfo]|None=None) -> dict[str, str]|None:
+        if old_items is not None:
             for item in old_items:
                 for product_id, info in item.items():
                     self.product_manager.validate_product(
                         sale_price=info['sale_price'], purchase_price=info["purchase_price"], product_id=product_id
                                                           )
                     self.inventory_manager.validate_for_inventory(
-                        quantity=info['quantity'], product_id=product_id, is_new=False
+                        quantity=info['quantity'], product_id=product_id
                                                                   )
                     self.purchase_manager.validate_transaction(payment_method=payment_method)
                     self.purchase_items_manager.validate_items(
                         quantity=info['quantity'], price=info['purchase_price'], is_new=True
                     )
 
-        if len(new_items) != 0:
+        if new_items is not None:
             for info in new_items:
                 self.product_manager.validate_product(
                     sale_price=info['sale_price'], purchase_price=info["purchase_price"]
                                                         )
                 self.inventory_manager.validate_for_inventory(
-                    quantity=info['quantity'], is_new=True, max_capacity=info['max_capacity'], reorder_level=info['reorder_level']
+                    quantity=info['quantity'], max_capacity=info['max_capacity'], reorder_level=info['reorder_level']
                                                                 )
                 self.purchase_manager.validate_transaction(payment_method=payment_method)
                 self.purchase_items_manager.validate_items(
@@ -276,16 +277,16 @@ class Company:
                 )
 
         #  ========= COMMITING PART ============
-        if  (len(new_items)!=0) or (len(old_items) != 0):
+        if  new_items is not None or old_items is not None:
             transaction_id = self.purchase_manager.add_purchase(
                 supplier_id=supplier_id, payment_method=payment_method,
                 input_date_time=input_date_time
                 )
-            if len(old_items) != 0:
+            if old_items is not None:
                 self._purchase_old_products(
                     transaction_id=transaction_id, items=old_items, payment_method=payment_method
                     )
-            if len(new_items) != 0:
+            if new_items is not None:
                 product_ids = self._purchase_new_products(
                     transaction_id=transaction_id, items=new_items, payment_method=payment_method
                     )
@@ -359,7 +360,7 @@ class Company:
         for key, quantity in items.items():
             self.sale_items_manager.validate_items(is_new=True, quantity=quantity)
             self.product_manager.validate_product(product_id=key)
-            self.inventory_manager.validate_for_inventory(quantity=quantity, product_id=key, is_new=False)
+            self.inventory_manager.validate_for_inventory(quantity=quantity, product_id=key)
 
         #   ========== COMMITING PART ===============
         total_data = self.__get_product_data(list(items.keys()))
@@ -466,8 +467,8 @@ class Company:
         self.inventory_manager.take_data(inventory)
 
 
-#TODO: have to make a column property of each manager so to make another exception layer
-    def read_csv(self, test_data=False) -> dict[str, pd.DataFrame]:
+    @staticmethod
+    def read_csv(test_data=False) -> dict[str, pd.DataFrame]:
         """Read all csv files and return the raw data in a dict
         containing 4 raw dataFrames with following key:
 
@@ -509,7 +510,7 @@ class Company:
     
     def assign_df(self, data:dict[str, pd.DataFrame], test_data=False) -> dict[str, pd.DataFrame]:
         """Takes data with combined dataFrames and returns dataFrame
-            syncronized with main data
+            synchronized with main data
 
             Returns
             ------
@@ -532,8 +533,8 @@ class Company:
         else:
             return self.assign_valid_df(data)
 
-        
-    def assign_valid_df(self, data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    @staticmethod
+    def assign_valid_df(data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         """Assign valid dataFrames to their respective keys.
         Used for assigning dataframes for actual business."""
         product_df = data['products'][[
@@ -585,8 +586,8 @@ class Company:
                     'sale' : sale
                 }
     
-
-    def assign_test_df(self, data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
+    @staticmethod
+    def assign_test_df(data:dict[str, pd.DataFrame]) -> dict[str, pd.DataFrame]:
         """Used for assigning dataFrames for integration testing purpose. 
         It filters out the rows with exception and returns only valid dataFrames."""
         pro_except_less_data = data['products'][data["products"]["exception"].isnull()]
@@ -610,10 +611,10 @@ class Company:
 
         pur_item_except_less_data = data['items'][data["items"]["exception"].isnull()]
         sale_item_except_less_data = data['items'][data["items"]["exception"].isnull()]
-        purchse_items = pur_item_except_less_data[
+        purchase_items = pur_item_except_less_data[
             pur_item_except_less_data['type'] == 'Purchase'
             ].drop(columns=["type", "exception"])
-        purchse_items.rename(columns={
+        purchase_items.rename(columns={
             "unit_price":"purchase_price"
             }, inplace=True) 
         sale_items = sale_item_except_less_data[
@@ -639,7 +640,7 @@ class Company:
             'products' : product_df,
             'inventory' : invent_df,
             'suppliers' : supp_df,
-            'purchase_items' : purchse_items,
+            'purchase_items' : purchase_items,
             'sale_items' : sale_items,
             'purchase' : purchase,
             'sale' : sale

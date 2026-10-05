@@ -1,59 +1,58 @@
-import random
 import pandas as pd
 
 from utils.exception_handling import InvalidId, InvalidPriceLogic, InvalidPrice
+from core.primary_class import PrimaryModule
 
-class ProductManager:
+
+class ProductManager(PrimaryModule):
+    ID_PREFIX = "P"
     def __init__(self) -> None:
-        self.total_products_df = pd.DataFrame(
+        df = pd.DataFrame(
                 columns=['product_name', 'category', 'sale_price', 'purchase_price'],
                 index=pd.Index([], name='product_id'),
                                 )
+        super().__init__(df)
 
+    def validate_product(self, product_id=None, sale_price=None, purchase_price=None):
+        """Validates product ID existence, individual price values, and price logic.
 
-
-    def validate_product(self, sale_price=None, purchase_price=None, product_id=None):
-        if product_id is not None:
-            if not self.check_id(product_id):
-                raise InvalidId(f"Invalid sale Item ID ({product_id}).")
-
-        if purchase_price is not None:
-            if purchase_price <= 0:
-                raise InvalidPrice(f"Quantity ({purchase_price}) shoudl not be less than or equal to zero.")
-
-        if sale_price is not None:
-            if sale_price <= 0:
-                raise InvalidPrice(f"sale Price ({sale_price}) should not be negative.")
-
-        self.validate_product_price(product_id=product_id, purchase_price=purchase_price, sale_price=sale_price)
-
-
-
-    def validate_product_price(self, product_id=None, sale_price=None, purchase_price=None): 
-        """Works with 2 conditions:
-        1. give Product ID and any of Sale Price or Purchase Price, and it will check the resulting price Logic.
-        2. if there is no Product ID then give both prices to be compared.
+        Ensures both prices are above zero and that Sale Price is strictly
+        greater than Purchase Price (using database fallbacks if product_id is provided).
+        :param product_id: Represents product ID as assigned to each product
+        :param sale_price: Represents sale price
+        :param purchase_price: Represents purchase price
         """
+        # 1. Validate Product ID existence
+        if product_id is not None and not self.check_id(product_id):
+            raise InvalidId(f"Invalid sale Item ID ({product_id}).")
+
+        # 2. Validate individual price values (> 0)
+        if purchase_price is not None and purchase_price <= 0:
+            raise InvalidPrice(f"Purchase Price ({purchase_price}) must be greater than zero.")
+
+        if sale_price is not None and sale_price <= 0:
+            raise InvalidPrice(f"Sale Price ({sale_price}) must be greater than zero.")
+
+        # 3. Fetch database fallbacks if product_id is provided
         if product_id is not None:
             product_data = self.get_product_data(product_id)
-            cost = purchase_price if purchase_price is not None else product_data["purchase_price"]
-            sale = sale_price if sale_price is not None else product_data["sale_price"]
+            if purchase_price is None:
+                purchase_price = product_data["purchase_price"]
+            if sale_price is None:
+                sale_price = product_data["sale_price"]
 
-            if sale<=cost:
-                raise InvalidPriceLogic(f"Sale Price ({sale}) should be greater than PurchaseL Price ({cost}).")
-
+        # 4. Validate business logic (Sale Price > Purchase Price)
         if sale_price is not None and purchase_price is not None:
-            if sale_price<=purchase_price:
-                raise InvalidPriceLogic(f"Sale Price ({sale_price}) should be greater than Purchase Price ({purchase_price}).")
-
-            
+            if sale_price <= purchase_price:
+                raise InvalidPriceLogic(
+                    f"Sale Price ({sale_price}) must be greater than Purchase Price ({purchase_price})."
+                )
 
 
     def add_new_product(self, product_name, category, sale_price, purchase_price) -> str:
-        self.validate_product_price(sale_price=sale_price, purchase_price=purchase_price)
-
-        pro_id = self.__generate_id()
-        self.total_products_df.loc[pro_id] = {
+        self.validate_product(sale_price=sale_price, purchase_price=purchase_price)
+        pro_id = self._generate_id(self.ID_PREFIX)
+        self.df.loc[pro_id] = {
             'product_name': product_name, 'category': category, 'sale_price': sale_price,
             'purchase_price': purchase_price
         }
@@ -65,22 +64,22 @@ class ProductManager:
         self.validate_product(product_id=product_id, sale_price=new_sale, purchase_price=new_cost)
 
         if new_name is not None:
-            self.total_products_df.loc[product_id, 'product_name'] = new_name
+            self.df.loc[product_id, 'product_name'] = new_name
         if new_cost is not None:
-            self.total_products_df.loc[product_id, 'purchase_price'] = float(new_cost)
+            self.df.loc[product_id, 'purchase_price'] = float(new_cost)
         if new_category is not None:
-            self.total_products_df.loc[product_id, 'category'] = new_category
+            self.df.loc[product_id, 'category'] = new_category
         if new_sale is not None:
-            self.total_products_df.loc[product_id, 'sale_price'] = float(new_sale)
+            self.df.loc[product_id, 'sale_price'] = float(new_sale)
 
 
 
     def get_product_data(self, product_id):
-        '''Returns the stored data of the product by tracking it from given product_id'''
+        """Returns the stored data of the product by tracking it from given product_id"""
         if not self.check_id(product_id):
-            raise InvalidId(f"Product Id {product_id} is invalid.")
+            raise InvalidId(f"Product ID {product_id} is invalid.")
 
-        data = self.total_products_df.loc[product_id]
+        data = self.df.loc[product_id]
         return {
             "category": data.category,
             "product_name": data.product_name,
@@ -88,29 +87,3 @@ class ProductManager:
             "purchase_price": data.purchase_price,
         }
 
-
-    def check_id(self, product_id):
-            return product_id in self.total_products_df.index
-
-
-#  ___________________FILE HANDLING________________________
-    def get_total_data(self):
-        '''Returns the DataFrame containing all the data'''
-        return self.total_products_df
-
-
-    def take_data(self, df:pd.DataFrame):
-        '''Saves the data that has been given'''
-        self.total_products_df = df
-
-
-
-# ______________________PRIVATE METHODS_________________________
-    def __generate_id(self):
-        while True:
-            nums=''
-            for _ in range(3):
-                nums += str(random.randint(0, 9))
-            test_code = 'P'+nums
-            if test_code not in self.total_products_df.index:
-                return test_code
