@@ -11,7 +11,7 @@ def company():
 
 
 @pytest.fixture
-def exceptionfull_data(company) -> dict[str, pd.DataFrame]:
+def exceptions_containing_data(company) -> dict[str, pd.DataFrame]:
     raw = company.read_csv(test_data=True)
     return raw
 
@@ -24,18 +24,14 @@ def translate_exception(exception:str):
     raise ValueError("Exception not found")
 
 
-def test_company_creation(company):
-    assert company is not None
-
-
-def test_customer_addition(company, exceptionfull_data):
-    cust_data = exceptionfull_data['stake_holders'][exceptionfull_data['stake_holders']['type']=="Customer"]
+def test_customer_addition(company, exceptions_containing_data):
+    cust_data = exceptions_containing_data['stake_holders'][exceptions_containing_data['stake_holders']['type']=="Customer"]
     for row in cust_data.itertuples():
         if pd.notnull(row.exception):
             exception = translate_exception(row.exception)
             if exception != InvalidId:
                 with pytest.raises(exception):
-                    company.add_stakeholders(
+                    company.add_stakeholder(
                         status="Customer",
                         data={
                             "name": row.name,
@@ -47,7 +43,7 @@ def test_customer_addition(company, exceptionfull_data):
                         }
                     )
         else:
-            company.add_stakeholders(
+            company.add_stakeholder(
                 status="Customer",
                 data={
                     "name": row.name,
@@ -60,14 +56,14 @@ def test_customer_addition(company, exceptionfull_data):
             )
 
 
-def test_supplier_addition(company, exceptionfull_data):
-        supp_data = exceptionfull_data['stake_holders'][exceptionfull_data['stake_holders']['type']=="Supplier"]
+def test_supplier_addition(company, exceptions_containing_data):
+        supp_data = exceptions_containing_data['stake_holders'][exceptions_containing_data['stake_holders']['type']=="Supplier"]
         for row in supp_data.itertuples():
             if pd.notnull(row.exception) :
                 exception = translate_exception(row.exception)
                 if exception != InvalidId:
                     with pytest.raises(exception):
-                        company.add_stakeholders(
+                        company.add_stakeholder(
                             status="Supplier",
                             data={
                             "name": row.name,
@@ -79,7 +75,7 @@ def test_supplier_addition(company, exceptionfull_data):
                         }
                     )
             else:
-                company.add_stakeholders(
+                company.add_stakeholder(
                         status="Supplier",
                         data={
                         "name": row.name,

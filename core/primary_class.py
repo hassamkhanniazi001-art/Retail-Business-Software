@@ -38,9 +38,8 @@ class PrimaryModule:
 
             return numbers.max() + 1
 
-
     def check_id(self, identity):
-        return identity in self.total_ids
+        return identity in self.df.index
 
     def get_total_data(self):
         return self.df.copy()

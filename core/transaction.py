@@ -3,7 +3,7 @@ import datetime as dt
 import dateparser as dp
 from typing import cast
 
-from primary_class import PrimaryModule
+from core.primary_class import PrimaryModule
 from utils.exception_handling import InvalidId, PaymentError
 from utils.standards import Standards
 

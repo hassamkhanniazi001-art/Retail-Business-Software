@@ -1,6 +1,6 @@
 import pandas as pd
 
-from primary_class import PrimaryModule
+from core.primary_class import PrimaryModule
 from utils.exception_handling import InvalidPrice, InvalidQuantity, InvalidId
 
 class Item(PrimaryModule):
@@ -8,11 +8,17 @@ class Item(PrimaryModule):
         super().__init__(df)
 
 
-    def validate_items(self, is_new:bool, item_id=None, transaction_id=None, quantity=None, price=None):
-        """Just validates wether the transaction is validated If not It raises Custom errors
+    def validate_items(self,
+                       is_new:bool, item_id=None,
+                       transaction_id=None,
+                       quantity=None, price=None
+                       ):
+        """Just validates whether the transaction is validated
+        If not It raises Custom errors
         1. Checks if quantity is zero or negative.
         2. Checks if price is zero or negative.
-        3. Checks if sale_item_id, if given, wether is present in data or not.
+        3. Checks if sale_item_id, if given, whether is present
+        in data or not.
         Just in order to track data.
 
 
@@ -37,12 +43,21 @@ class Item(PrimaryModule):
                     raise InvalidId(f"Invalid Item ID ({item_id}).")
 
 
-    def update_item(self, item_id: str, transaction_id: str|None=None, quantity: int|None=None,
-                    product_id: str|None=None, purchase_price: float|int|None=None,
-                    product_name: str|None=None, sale_price:float|int|None=None) -> None:
+    def update_item(self, item_id: str,
+                    transaction_id: str|None=None,
+                    quantity: int|None=None,
+                    product_id: str|None=None,
+                    purchase_price: float|int|None=None,
+                    product_name: str|None=None,
+                    sale_price:float|int|None=None
+                    ) -> None:
 
         price = purchase_price if purchase_price is not None else sale_price
-        self._validate_items(is_new=False, item_id=item_id, transaction_id=transaction_id, quantity=quantity, price=price)
+        self.validate_items(
+            is_new=False, item_id=item_id,
+            transaction_id=transaction_id,
+            quantity=quantity, price=price
+        )
 
         if product_id is not None:
             self.df.loc[item_id, 'product_id'] = product_id
@@ -58,7 +73,7 @@ class Item(PrimaryModule):
             self.df.loc[item_id, 'sale_price'] = sale_price
 
 
-    def track_items_by_transaction_id(self, transaction_id) -> pd.DataFrame | pd.Series | None:
+    def track_items_by_transaction_id(self, transaction_id):
         """Returns a DataFrame containing data for all saleItems with provided transaction_id"""
         df = self.df[self.df["transaction_id"] == transaction_id]
         if df.empty:

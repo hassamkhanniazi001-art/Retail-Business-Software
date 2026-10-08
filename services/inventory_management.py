@@ -14,12 +14,19 @@ class InventoryManager(PrimaryModule):
         super().__init__(df)
 
 
-    def validate_for_inventory(self, max_capacity=None, quantity=None, reorder_level=None, product_id=None):
+    def validate_for_inventory(self, is_new:bool, max_capacity=None, quantity=None, reorder_level=None, product_id=None):
+        """Validates the data for a single product.
+        :param is_new: if set to True the product-id if given will not be considered.
+        :param max_capacity: maximum capacity of the product.
+        :param quantity: quantity of the product.
+        :param reorder_level: reorder level of the product.
+        :param product_id: product ID.
+        """
         if quantity is not None:
             if quantity<0:
                 raise InvalidQuantity("Quantity cannot be negative.")
 
-        if product_id is not None:
+        if product_id is not None and not is_new:
             if product_id not in self.df.index:
                     raise InvalidId(f"Invalid Product ID ({product_id}):ID already present.")
 
@@ -30,7 +37,10 @@ class InventoryManager(PrimaryModule):
                 if max_capacity<=reorder_level:
                     raise InvalidStorageLogic(f"Max Capacity ({max_capacity}) must be greater than Reorder Level ({reorder_level}).")
                 if max_capacity<=0 or reorder_level<0:
-                    raise InvalidStorageLogic(f"max_capacity {max_capacity} must be greater than 0 and reorder_level {reorder_level} can be at least 0.")
+                    raise InvalidStorageLogic(
+                            f"Max_capacity {max_capacity} must be greater than 0 and "
+                            f"reorder_level {reorder_level} can be at least 0."
+                    )
 
         if max_capacity is not None and reorder_level is not None:
             if max_capacity<=reorder_level:
@@ -42,7 +52,10 @@ class InventoryManager(PrimaryModule):
 
     def add_product(self, quantity:int, max_capacity:int, reorder_level:int, product_id:str):
         self.validate_for_inventory(
-            max_capacity=max_capacity, reorder_level=reorder_level, product_id=product_id,
+            is_new=True,
+            max_capacity=max_capacity,
+            reorder_level=reorder_level,
+            product_id=product_id,
             quantity=quantity
               )
         self.df.loc[product_id] = {
@@ -62,8 +75,12 @@ class InventoryManager(PrimaryModule):
         temp_quantity = sale_quantity if sale_quantity is not None else pur_quantity
         given_quantity = set_quantity if set_quantity is not None else temp_quantity
         self.validate_for_inventory(
-            product_id=product_id, max_capacity=new_max_capacity, reorder_level=new_reorder_level,
+            is_new=False,
+            product_id=product_id,
+            max_capacity=new_max_capacity,
+            reorder_level=new_reorder_level,
             quantity=given_quantity)
+
 
         if new_max_capacity is not None:
             self.df.loc[product_id, 'max_capacity'] = int(new_max_capacity)
@@ -85,9 +102,7 @@ class InventoryManager(PrimaryModule):
 
 
     def get_product_data(self, product_id:str) -> dict[str, int]|None:
-        if not self.check_id(product_id):
-            return None
-
+        self.validate_for_inventory(is_new=False, product_id=product_id)
         data = self.df.loc[product_id]
         quantity = cast(int, data.quantity)
         max_capacity = cast(int, data.max_capacity)

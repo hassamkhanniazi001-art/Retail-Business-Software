@@ -33,7 +33,7 @@ def add_customer(company: Company) -> None:
         "phone": phone,
         "email": email
     }
-    customer_id = company.add_stakeholders(
+    customer_id = company.add_stakeholder(
         status="Customer",
         data=data
     )
@@ -57,7 +57,7 @@ def add_supplier(company: Company) -> None:
         "phone": phone,
         "national_id": national_id
     }
-    supplier_id = company.add_stakeholders(
+    supplier_id = company.add_stakeholder(
         status="Supplier",
         data=data
     )
@@ -123,7 +123,7 @@ def make_purchase(company: Company) -> None:
         new_items = purchase_new_items(payment_method)
 
     # Execute purchase
-    result = company.make_purchase(
+    result = company.purchase_products(
         supplier_id=supplier_id,
         input_date_time=input_date_time,
         payment_method=payment_method,

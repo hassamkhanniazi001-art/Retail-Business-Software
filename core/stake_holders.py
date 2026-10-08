@@ -1,6 +1,6 @@
 import pandas as pd
 
-from primary_class import PrimaryModule
+from core.primary_class import PrimaryModule
 from utils.standards import Standards
 from utils.exception_handling import InvalidId, InvalidAge
 from utils.helper import IndividualInfo

@@ -13,10 +13,10 @@ def company() -> Company:
     return company
 
 
-def test_track_transaction_items_by_transaction_id(company):
-    """Tests the track_transaction_items_by_transaction_id method of the Company class
+def test_track_transaction_items(company):
+    """Tests the track_transaction_items method of the Company class
     for sale transactions only."""
-    wrong_outcome = company.track_transaction_items_by_transaction_id(
+    wrong_outcome = company.track_transaction_items(
         transaction_id="wrong_id", is_sale=True
     )
     assert wrong_outcome is None, "Invalid transaction_id should return None"
@@ -33,7 +33,7 @@ def test_track_transaction_items_by_transaction_id(company):
         expected_valid = sale_item_df[
             sale_item_df["transaction_id"] == transaction_id
         ]
-        outcome = company.track_transaction_items_by_transaction_id(
+        outcome = company.track_transaction_items(
             transaction_id=transaction_id, is_sale=True
         )
         pd.testing.assert_frame_equal(outcome, expected_valid)
@@ -74,28 +74,42 @@ class TestMakeSale:
     @pytest.fixture(autouse=True)
     def setup(self, company):
         self.payment_method:str = Standards.payment_methods[0]
-        self.customer_id:str = Company.transaction_df[company.transaction_df["type"] == "Sale"]["individual_id"][0]
-        self.product_ids:list = list(company.items_df[company.items_df["type"] == "Sale"]["product_id"].unique())
-
+        self.customer_id:str = company.stakeholders_df[
+            company.stakeholders_df["type"] == "Customer"
+        ].index[0]
+        self.product_ids:list = list(
+            company.items_df[company.items_df["type"] == "Sale"
+            ]["product_id"].unique()
+        )
         self.items = {
-            product_id : quantity
+            product_id : company.items_df[
+                company.items_df["product_id"]==product_id
+            ].iloc[0]["quantity"]
             for product_id in self.product_ids
-            for quantity in company.product_data_df.loc[product_id, "quantity"]
         }
+        self.date = "30-4-2012"
+
+
     def test_invalid_customer_id(self, company):
         items = self.items.copy()
         with pytest.raises(InvalidId):
             company.make_sale(
-                customer_id="Invalid Test ID", input_date_time="20-9-2025", payment_method=self.payment_method,
-            items=items
+                customer_id="Invalid Test ID",
+                input_date_time=self.date,
+                payment_method=self.payment_method,
+                items=items
             )
+
 
     def test_invalid_payment_method(self, company):
         items = self.items.copy()
         with pytest.raises(PaymentError):
             company.make_sale(
-                customer_id=company.customer_id, input_date_time="20-9-2025", payment_method="Invalid Test Payment Method",
-            items=items)
+                customer_id=self.customer_id,
+                input_date_time=self.date,
+                payment_method="Invalid Test Payment Method",
+            items=items
+            )
 
 
     @pytest.mark.parametrize("invalid_items",(
@@ -106,24 +120,39 @@ class TestMakeSale:
         with pytest.raises(InvalidQuantity):
             items = invalid_items(self.product_ids[0])
             company.make_sale(
-                customer_id=self.customer_id, input_date_time="20-9-2025", payment_method=self.payment_method,
+                customer_id=self.customer_id,
+                input_date_time="20-9-2025",
+                payment_method=self.payment_method,
                 items=items
             )
 
-        with pytest.raises(StorageError):
+        with pytest.raises(InvalidId):
             items = {"Invalid_product_id": 10}
             company.make_sale(
-                customer_id=self.customer_id, input_date_time="20-9-2025",payment_method=self.payment_method,
+                customer_id=self.customer_id,
+                input_date_time="20-9-2025",
+                payment_method=self.payment_method,
                 items=items
             )
+
+
 
     def test_valid_case(self, company):
         pro_id_1 = self.product_ids[0]
         pro_id_2 = self.product_ids[1]
         pro_id_3 = self.product_ids[2]
-        pro_quant_1 =  (company.product_data_df.loc[self.product_ids[0], "quantity"]) -5
-        pro_quant_2 = (company.product_data_df.loc[self.product_ids[1], "quantity"]) -10
-        pro_quant_3 = (company.product_data_df.loc[self.product_ids[2], "quantity"])
+        pro_quant_1 =  (
+            company.product_data_df.loc[
+            self.product_ids[0], "quantity"
+            ]) -5
+        pro_quant_2 = (
+            company.product_data_df.loc[
+            self.product_ids[1], "quantity"
+            ]) -10
+        pro_quant_3 = (
+            company.product_data_df.loc[
+                self.product_ids[2], "quantity"
+            ])
         expected_quant_1 = 5
         expected_quant_2 = 10
         expected_quant_3 = 0
@@ -133,11 +162,15 @@ class TestMakeSale:
             pro_id_3 : pro_quant_3
         }
         result = company.make_sale(
-            customer_id=self.customer_id,payment_method=self.payment_method,input_date_time="20-9-2025",
+            customer_id=self.customer_id,
+            payment_method=self.payment_method,
+            input_date_time="20-9-2025",
             items=items
         )
         assert isinstance(result, str)
-        result_df = company.product_data_df.loc[[pro_id_1, pro_id_2, pro_id_3], ["quantity"]]
+        result_df = company.product_data_df.loc[
+            [pro_id_1, pro_id_2, pro_id_3], ["quantity"]
+        ]
         assert result_df.loc[pro_id_1, "quantity"] == expected_quant_1
         assert result_df.loc[pro_id_2, "quantity"] == expected_quant_2
         assert result_df.loc[pro_id_3, "quantity"] == expected_quant_3

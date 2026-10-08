@@ -17,14 +17,16 @@ class ProductManager(PrimaryModule):
         """Validates product ID existence, individual price values, and price logic.
 
         Ensures both prices are above zero and that Sale Price is strictly
-        greater than Purchase Price (using database fallbacks if product_id is provided).
+        greater than Purchase Price (using database fallbacks
+        if product_id is provided).
+
         :param product_id: Represents product ID as assigned to each product
         :param sale_price: Represents sale price
         :param purchase_price: Represents purchase price
         """
         # 1. Validate Product ID existence
         if product_id is not None and not self.check_id(product_id):
-            raise InvalidId(f"Invalid sale Item ID ({product_id}).")
+            raise InvalidId(f"Invalid Product ID ({product_id}).")
 
         # 2. Validate individual price values (> 0)
         if purchase_price is not None and purchase_price <= 0:
@@ -49,19 +51,28 @@ class ProductManager(PrimaryModule):
                 )
 
 
-    def add_new_product(self, product_name, category, sale_price, purchase_price) -> str:
-        self.validate_product(sale_price=sale_price, purchase_price=purchase_price)
+    def add_new_product(self,
+                        product_name, category,
+                        sale_price, purchase_price) -> str:
+        self.validate_product(
+            sale_price=sale_price,
+            purchase_price=purchase_price)
         pro_id = self._generate_id(self.ID_PREFIX)
         self.df.loc[pro_id] = {
-            'product_name': product_name, 'category': category, 'sale_price': sale_price,
-            'purchase_price': purchase_price
+            'product_name': product_name, 'category': category,
+            'sale_price': sale_price, 'purchase_price': purchase_price
         }
         return pro_id
 
 
-    def update_pro_data(self, product_id, new_name=None, new_cost=None, new_category=None,
+    def update_pro_data(self,
+                        product_id, new_name=None,
+                        new_cost=None, new_category=None,
                         new_sale=None ):
-        self.validate_product(product_id=product_id, sale_price=new_sale, purchase_price=new_cost)
+        self.validate_product(
+            product_id=product_id,
+            sale_price=new_sale,
+            purchase_price=new_cost)
 
         if new_name is not None:
             self.df.loc[product_id, 'product_name'] = new_name
