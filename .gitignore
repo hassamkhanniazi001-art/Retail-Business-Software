@@ -6,3 +6,4 @@ utils/__pycache__
 *.ipynb
 *__pycache__
 .pytest_cache
+/design patterns
