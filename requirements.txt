@@ -1,0 +1,11 @@
+# Core application dependency
+pandas
+
+# Date parsing used by transaction modules
+dateparser
+
+# Used directly by integration tests
+numpy
+
+# Test runner for unit and integration tests
+pytest

@@ -30,7 +30,7 @@ class PrimaryLevelStakeHolder(PrimaryModule):
         if data["email"] is not None:
             self.df.loc[ind_id, 'email'] = data["email"]
         if data["age"] is not None:
-            self.df.loc[ind_id, 'age']= int(data["age"])
+            self.df.loc[ind_id, 'age']= data["age"]
         if data["phone"] is not None:
             self.df.loc[ind_id, 'phone'] = data["phone"]
         if data["address"] is not None:

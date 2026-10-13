@@ -1,7 +1,6 @@
 import pandas as pd
 import datetime as dt
 import dateparser as dp
-from typing import cast
 
 from core.transaction import Transaction
 
@@ -21,7 +20,7 @@ class PurchaseManager(Transaction):
         identity = self._generate_id(self.ID_PREFIX)
 
         if isinstance(input_date_time, str):
-            input_date_time = cast(dt.datetime, dp.parse(input_date_time))    
+            input_date_time = dp.parse(input_date_time)
 
         self.df.loc[identity] = {
             'supplier_id' : supplier_id,

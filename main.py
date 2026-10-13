@@ -112,7 +112,7 @@ def make_purchase(company: Company) -> None:
 
     # Fetch old items if choice is 1 or 3
     if choice in ("1", "3"):
-        old_items, possible = purchase_old_items(company, payment_method)
+        old_items, possible = purchase_old_items(company)
         invalid_items = process_invalid_items(possible)
         if invalid_items:
             display_invalid_items(invalid_items)
@@ -120,7 +120,7 @@ def make_purchase(company: Company) -> None:
 
     # Fetch new items if choice is 2 or 3
     if choice in ("2", "3"):
-        new_items = purchase_new_items(payment_method)
+        new_items = purchase_new_items()
 
     # Execute purchase
     result = company.purchase_products(
@@ -142,7 +142,7 @@ def make_purchase(company: Company) -> None:
 
     
 
-def purchase_old_items(company:Company, payment_method:str) -> tuple[
+def purchase_old_items(company:Company) -> tuple[
     list[dict[str, OldItemsInfo]],  dict[str, bool|None|tuple[int, int]]
                         ]:
     old_items: list[dict[str, OldItemsInfo]] = []
@@ -153,7 +153,7 @@ def purchase_old_items(company:Company, payment_method:str) -> tuple[
         if iteration>0:
             choice = input(
                 "\nPress Enter if you don't want to purchase more"
-                " or anyother key if you want so: ")
+                " or another key if you want so: ")
         
             if not choice:
                 break
@@ -183,7 +183,7 @@ def purchase_old_items(company:Company, payment_method:str) -> tuple[
 
 
 
-def purchase_new_items(payment_method:str) -> list[NewItemsInfo]:
+def purchase_new_items() -> list[NewItemsInfo]:
     new_items:list[NewItemsInfo] = []
     iteration = 0
 

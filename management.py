@@ -1,11 +1,7 @@
-from pathlib import Path
 from typing import Literal
 
 import pandas as pd
 
-from domains.product import Product
-from domains.purchase_process import Purchase
-from domains.sale_process import Sale
 from services.customer_management import CustomerManager
 from services.inventory_management import InventoryManager
 from services.product_mangement import ProductManager
@@ -14,25 +10,21 @@ from services.purchase_management import PurchaseManager
 from services.sale_items_management import SaleItemsManager
 from services.sale_management import SaleManager
 from services.supplier_management import SupplierManager
-from utils.helper import IndividualInfo, NewItemsInfo, OldItemsInfo
+
+from domains.product import Product
+from domains.sale_process import Sale
+from domains.purchase_process import Purchase
 from domains.data_management import DataManager
+
+from utils.helper import IndividualInfo, NewItemsInfo, OldItemsInfo
+
 
 
 StakeholderType = Literal["Customer", "Supplier"]
 
-
 class Company:
     """Application-level facade for the retail business system."""
 
-    DATA_DIR = Path("data")
-    TEST_DATA_DIR = Path("tests/testdata")
-
-    FILE_NAMES = {
-        "items": "items.csv",
-        "products": "products.csv",
-        "stake_holders": "stake_holders.csv",
-        "transactions": "transactions.csv",
-    }
 
     def __init__(self) -> None:
         # Service layer
@@ -201,8 +193,6 @@ class Company:
     # Persistence
     # ------------------------------------------------------------------
 
-
-
     def read_csv(
         self,
         test_data: bool = False,
@@ -223,6 +213,8 @@ class Company:
     # ------------------------------------------------------------------
 
     def load_data(self, is_test_data: bool = False) -> None:
-        self.load_data(
+        self.data_manger.load_data(
             is_test_data
         )
+
+#TODO: Have to implement design patterns
